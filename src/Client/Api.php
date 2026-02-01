@@ -1,0 +1,60 @@
+<?php
+
+namespace Jeffreyvr\VTTForWordpress\Client;
+
+class Api
+{
+    public $response = null;
+
+    public string $url;
+
+    public function __construct(public string $apiKey, public array $args = ['timeout' => 15])
+    {
+        // Use development URL when WordPress is in development mode
+        if (wp_get_environment_type() === 'development' || wp_get_environment_type() === 'local') {
+            $this->url = 'https://voicethistext.test/api/v1/';
+            // Disable SSL verification in development
+            $this->args['sslverify'] = false;
+        } else {
+            $this->url = 'https://voicethistext.com/api/v1/';
+        }
+
+        $this->args = array_merge_recursive($this->args, [
+            'headers' => [
+                'Authorization' => 'Bearer ' . $this->apiKey,
+                'Accept' => 'application/json',
+            ],
+        ]);
+    }
+
+    public function get(string $endpoint, array $args = []): Response
+    {
+        return $this->execute($endpoint, array_merge_recursive(['method' => 'GET'], $args));
+    }
+
+    public function post(string $endpoint, array $args = []): Response
+    {
+        return $this->execute($endpoint, array_merge_recursive(['method' => 'POST'], $args));
+    }
+
+    public function execute(string $endpoint, array $args = []): Response
+    {
+        $endpoint = ltrim($endpoint, '/');
+
+        $request = wp_remote_request("{$this->url}{$endpoint}", array_merge_recursive($this->args, $args));
+
+        return new Response($request);
+    }
+
+    /**
+     * Get the base URL (without /api/v1/) for embed codes
+     */
+    public static function getBaseUrl(): string
+    {
+        if (wp_get_environment_type() === 'development' || wp_get_environment_type() === 'local') {
+            return 'https://voicethistext.test';
+        }
+
+        return 'https://voicethistext.com';
+    }
+}

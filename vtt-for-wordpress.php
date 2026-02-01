@@ -1,0 +1,35 @@
+<?php
+/**
+ * VTTForWordpress
+ *
+ * @wordpress-plugin
+ * Plugin name:         VTT For Wordpress
+ * Description:         Plugin to integrate VoiceThisText.com with WordPress
+ * Version:             0.1.0
+ * Requires at least:   6.0
+ * Requires PHP:        8.0
+ * Author:              Jeffrey van Rossum
+ * Author URI:          https://vanrossum.dev
+ * Text Domain:         vttforwordpress
+ * Domain Path:         /languages
+ * License:             MIT
+ */
+
+use Jeffreyvr\VTTForWordpress\VTTForWordpress;
+
+define('VTTFORWORDPRESS_PLUGIN_VERSION', '0.1.0');
+define('VTTFORWORDPRESS_PLUGIN_FILE', __FILE__);
+define('VTTFORWORDPRESS_PLUGIN_DIR', __DIR__);
+
+if (! class_exists(VTTForWordpress::class)) {
+    if (is_file(__DIR__.'/vendor/autoload_packages.php')) {
+        require_once __DIR__.'/vendor/autoload_packages.php';
+    }
+}
+
+function vttForWordpress()
+{
+    return VTTForWordpress::instance();
+}
+
+vttForWordpress();

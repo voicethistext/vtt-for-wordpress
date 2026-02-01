@@ -1,0 +1,6 @@
+.distignore
+.git
+.gitignore
+.github
+composer.json
+composer.lock

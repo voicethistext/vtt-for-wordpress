@@ -1,0 +1,42 @@
+{
+  "name": "jeffreyvr/vttforwordpress",
+  "description": "Plugin to integrate VoiceThisText.com with WordPress",
+  "type": "wordpress-plugin",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Jeffrey van Rossum",
+      "email": "jeffrey@vanrossum.dev",
+      "role": "Developer"
+    }
+  ],
+  "require": {
+    "php": "^8.0",
+    "automattic/jetpack-autoloader": "^2.10",
+    "jeffreyvanrossum/wp-settings": "^1.0",
+    "jeffreyvanrossum/wp-meta-box": "dev-main",
+    "jeffreyvanrossum/wp-views": "dev-main",
+    "jeffreyvanrossum/wp-job-scheduler": "^0.1.3"
+  },
+  "autoload": {
+    "psr-4": {
+      "Jeffreyvr\\VTTForWordpress\\": "src/"
+    }
+  },
+  "config": {
+    "platform": {
+      "php": "8.0"
+    },
+    "allow-plugins": {
+      "automattic/jetpack-autoloader": true
+    }
+  },
+  "require-dev": {
+    "laravel/pint": "^1.2"
+  },
+  "scripts": {
+    "format": [
+      "./vendor/bin/pint"
+    ]
+  }
+}
