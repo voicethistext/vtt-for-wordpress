@@ -31,6 +31,12 @@ class AddPlayerToPost
         }
 
         if (! empty($generationId)) {
+            // Only show player if generation is completed
+            $status = get_post_meta($post->ID, '_vtt_generation_status', true);
+            if ($status !== 'completed') {
+                return $content;
+            }
+
             $originalContent = $content;
 
             $baseUrl = Api::getBaseUrl();
@@ -58,6 +64,12 @@ class AddPlayerToPost
         $enableTranscriptSync = Settings::get('player.transcript.enable_transcript_sync', false);
 
         if (empty($generationId) || ! $enableTranscriptSync) {
+            return;
+        }
+
+        // Only add transcript sync if generation is completed
+        $status = get_post_meta($post->ID, '_vtt_generation_status', true);
+        if ($status !== 'completed') {
             return;
         }
 

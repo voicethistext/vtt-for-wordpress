@@ -27,14 +27,22 @@ class GenerateAudioGeneration
 
     public function handle()
     {
-        $postId = $_POST['postId'] ?? null;
+        if (!check_ajax_referer('vtt_generate_audio', 'nonce', false)) {
+            wp_send_json_error(['message' => 'Invalid security token']);
+        }
+
+        $postId = isset($_POST['postId']) ? absint($_POST['postId']) : null;
 
         if (empty($postId)) {
             wp_send_json_error(['message' => 'No post id found for this request']);
         }
 
+        if (!current_user_can('edit_post', $postId)) {
+            wp_send_json_error(['message' => 'You do not have permission to edit this post']);
+        }
+
         \Jeffreyvr\VTTForWordpress\Jobs\GenerateAudioGenerationJob::dispatch(null, [
-            'postId' => $_POST['postId']
+            'postId' => $postId
         ]);
 
         wp_send_json_success([
@@ -45,10 +53,18 @@ class GenerateAudioGeneration
 
     public function poll()
     {
-        $postId = $_POST['postId'] ?? null;
+        if (!check_ajax_referer('vtt_generate_audio', 'nonce', false)) {
+            wp_send_json_error(['message' => 'Invalid security token']);
+        }
+
+        $postId = isset($_POST['postId']) ? absint($_POST['postId']) : null;
 
         if (empty($postId)) {
             wp_send_json_error(['message' => 'No post id found for this request']);
+        }
+
+        if (!current_user_can('edit_post', $postId)) {
+            wp_send_json_error(['message' => 'You do not have permission to edit this post']);
         }
 
         $payload = [];
@@ -76,7 +92,7 @@ class GenerateAudioGeneration
         wp_send_json_success($payload);
     }
 
-    protected function checkGenerationStatus(int $generationId, int $postId): string
+    protected function checkGenerationStatus(string $generationId, int $postId): string
     {
         $client = new Api(Settings::get('api.api_key'));
         $response = $client->get('audio-generations/' . $generationId);

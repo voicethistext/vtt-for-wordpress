@@ -67,6 +67,12 @@ class GenerateAudioGenerationJob implements Jobable
 
         update_post_meta($this->postId, '_vtt_audio_generated_at', wp_date('Y-m-d H:i:s'));
 
+        if ($response->isError()) {
+            update_post_meta($this->postId, '_vtt_error', 'Request failed: ' . $response->getErrorMessage());
+
+            return;
+        }
+
         if ($response->status() !== 200 && $response->status() !== 201) {
             update_post_meta($this->postId, '_vtt_error', $response->status().': '.$response->message());
 

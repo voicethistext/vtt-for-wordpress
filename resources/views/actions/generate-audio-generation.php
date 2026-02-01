@@ -1,9 +1,11 @@
+<?php $nonce = wp_create_nonce('vtt_generate_audio'); ?>
 <div x-data="{
     displayButton: true,
     hasPollMethod: <?php echo method_exists($class, 'poll') ? 'true' : 'false' ?>,
     mayPoll: false,
     isEditedPostNew: false,
     hasChangedContent: false,
+    nonce: '<?php echo esc_js($nonce); ?>',
 
     init() {
         this.$watch('mayPoll', (newValue) => {
@@ -41,7 +43,8 @@
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: new URLSearchParams({
                 action: '<?php echo sanitize_key(get_class($class)); ?>_poll',
-                postId: <?php echo get_the_ID(); ?>
+                postId: <?php echo get_the_ID(); ?>,
+                nonce: this.nonce
             })
         })
         .then(response => response.json())
@@ -69,7 +72,8 @@
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: new URLSearchParams({
                 action: '<?php echo sanitize_key(get_class($class)); ?>_handle',
-                postId: <?php echo get_the_ID(); ?>
+                postId: <?php echo get_the_ID(); ?>,
+                nonce: this.nonce
             })
         })
         .then(response => response.json())

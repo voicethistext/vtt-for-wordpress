@@ -44,49 +44,36 @@ class RegenerateAudioGenerationJob implements Jobable
         // Prepend title to content
         $text = $title . "\n\n" . $content;
 
-        // Delete old generation ID so we can create a new one
-        $oldGenerationId = $this->getGenerationId();
-        delete_post_meta($this->postId, '_vtt_generation_id');
+        $generationId = $this->getGenerationId();
 
         $payload = [
             'text' => $text,
-            'voice_id' => Settings::get('player.audio_generation.voice_id'),
-            'generate_transcript' => Settings::get('player.audio_generation.generate_transcript') ? true : false,
         ];
 
-        // Filter out empty values but keep false for generate_transcript
-        $payload = array_filter($payload, function ($value, $key) {
-            if ($key === 'generate_transcript') {
-                return true; // Always include
-            }
-            return ! empty($value);
-        }, ARRAY_FILTER_USE_BOTH);
-
-        $response = $client->post('audio-generations', [
+        // Use PUT to update existing generation (keeps same UUID/embed URL)
+        $response = $client->put('audio-generations/' . $generationId, [
             'headers' => [
                 'Content-Type' => 'application/json',
             ],
             'body' => json_encode($payload),
         ]);
 
+        if ($response->isError()) {
+            update_post_meta($this->postId, '_vtt_error', 'Request failed: ' . $response->getErrorMessage());
+
+            return;
+        }
+
         if ($response->status() !== 200 && $response->status() !== 201) {
             update_post_meta($this->postId, '_vtt_error', $response->status().': '.$response->message());
-            // Restore old generation ID on failure
-            update_post_meta($this->postId, '_vtt_generation_id', $oldGenerationId);
 
             return;
         }
 
         $data = $response->json();
 
-        if (isset($data['data']['id'])) {
-            update_post_meta($this->postId, '_vtt_generation_id', $data['data']['id']);
-            update_post_meta($this->postId, '_vtt_generation_status', $data['data']['status'] ?? 'pending');
-        } elseif (isset($data['id'])) {
-            update_post_meta($this->postId, '_vtt_generation_id', $data['id']);
-            update_post_meta($this->postId, '_vtt_generation_status', $data['status'] ?? 'pending');
-        }
-
+        // Update status to pending since audio is being regenerated
+        update_post_meta($this->postId, '_vtt_generation_status', $data['data']['status'] ?? 'pending');
         update_post_meta($this->postId, '_vtt_audio_regenerated_at', time());
     }
 }
