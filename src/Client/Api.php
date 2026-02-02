@@ -1,6 +1,6 @@
 <?php
 
-namespace Jeffreyvr\VTTForWordpress\Client;
+namespace VoiceThisText\VttForWordPress\Client;
 
 class Api
 {

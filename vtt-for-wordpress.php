@@ -15,7 +15,7 @@
  * License:             MIT
  */
 
-use Jeffreyvr\VTTForWordpress\VTTForWordpress;
+use VoiceThisText\VttForWordPress\VTTForWordpress;
 
 define('VTTFORWORDPRESS_PLUGIN_VERSION', '0.1.0');
 define('VTTFORWORDPRESS_PLUGIN_FILE', __FILE__);

@@ -1,5 +1,5 @@
 <?php
-use Jeffreyvr\VTTForWordpress\Client\Api;
+use VoiceThisText\VttForWordPress\Client\Api;
 $baseUrl = Api::getBaseUrl();
 ?>
 <a href="<?php echo esc_url($baseUrl); ?>/g/<?php echo esc_attr($generationId); ?>" target="_blank" class="button" style="display: inline-flex; gap: 4px; align-items: center;">

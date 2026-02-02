@@ -1,10 +1,10 @@
 <?php
 
-namespace Jeffreyvr\VTTForWordpress\Filters;
+namespace VoiceThisText\VttForWordPress\Filters;
 
-use Jeffreyvr\VTTForWordpress\View;
-use Jeffreyvr\VTTForWordpress\Admin\Settings;
-use Jeffreyvr\VTTForWordpress\Client\Api;
+use VoiceThisText\VttForWordPress\View;
+use VoiceThisText\VttForWordPress\Admin\Settings;
+use VoiceThisText\VttForWordPress\Client\Api;
 
 class AddPlayerToPost
 {

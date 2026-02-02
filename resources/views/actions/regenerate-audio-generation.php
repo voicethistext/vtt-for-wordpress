@@ -1,5 +1,5 @@
 <?php
-use Jeffreyvr\VTTForWordpress\Client\Api;
+use VoiceThisText\VttForWordPress\Client\Api;
 $baseUrl = Api::getBaseUrl();
 $nonce = wp_create_nonce('vtt_generate_audio');
 ?>

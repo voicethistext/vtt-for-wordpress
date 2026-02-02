@@ -1,5 +1,5 @@
 <?php if (! empty($generationId)) { ?>
-    <?php echo \Jeffreyvr\VTTForWordpress\Actions\RegenerateAudioGeneration::init()->render(); ?>
+    <?php echo \VoiceThisText\VttForWordPress\Actions\RegenerateAudioGeneration::init()->render(); ?>
 <?php } else { ?>
-    <?php echo \Jeffreyvr\VTTForWordpress\Actions\GenerateAudioGeneration::init()->render(); ?>
+    <?php echo \VoiceThisText\VttForWordPress\Actions\GenerateAudioGeneration::init()->render(); ?>
 <?php } ?>

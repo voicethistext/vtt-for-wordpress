@@ -1,8 +1,8 @@
 <?php
 
-namespace Jeffreyvr\VTTForWordpress\Admin;
+namespace VoiceThisText\VttForWordPress\Admin;
 
-use Jeffreyvr\VTTForWordpress\Client\Api;
+use VoiceThisText\VttForWordPress\Client\Api;
 use Jeffreyvr\WPSettings\WPSettings;
 
 class Settings

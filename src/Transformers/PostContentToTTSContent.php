@@ -1,6 +1,6 @@
 <?php
 
-namespace Jeffreyvr\VTTForWordpress\Transformers;
+namespace VoiceThisText\VttForWordPress\Transformers;
 
 class PostContentToTTSContent
 {

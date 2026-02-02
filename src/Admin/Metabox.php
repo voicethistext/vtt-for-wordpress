@@ -1,9 +1,9 @@
 <?php
 
-namespace Jeffreyvr\VTTForWordPress\Admin;
+namespace VoiceThisText\VttForWordPress\Admin;
 
 use Jeffreyvr\WPMetaBox\WPMetaBox;
-use Jeffreyvr\VTTForWordpress\View;
+use VoiceThisText\VttForWordPress\View;
 
 class Metabox
 {

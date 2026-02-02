@@ -1,10 +1,10 @@
 <?php
 
-namespace Jeffreyvr\VTTForWordpress\Actions;
+namespace VoiceThisText\VttForWordPress\Actions;
 
-use Jeffreyvr\VTTForWordpress\View;
-use Jeffreyvr\VTTForWordpress\Admin\Settings;
-use Jeffreyvr\VTTForWordpress\Client\Api;
+use VoiceThisText\VttForWordPress\View;
+use VoiceThisText\VttForWordPress\Admin\Settings;
+use VoiceThisText\VttForWordPress\Client\Api;
 
 class RegenerateAudioGeneration
 {
@@ -41,7 +41,7 @@ class RegenerateAudioGeneration
             wp_send_json_error(['message' => 'You do not have permission to edit this post']);
         }
 
-        \Jeffreyvr\VTTForWordpress\Jobs\RegenerateAudioGenerationJob::dispatch(null, [
+        \VoiceThisText\VttForWordPress\Jobs\RegenerateAudioGenerationJob::dispatch(null, [
             'postId' => $postId,
         ]);
 

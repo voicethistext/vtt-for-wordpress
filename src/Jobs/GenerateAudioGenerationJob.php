@@ -1,10 +1,10 @@
 <?php
 
-namespace Jeffreyvr\VTTForWordpress\Jobs;
+namespace VoiceThisText\VttForWordPress\Jobs;
 
-use Jeffreyvr\VTTForWordpress\Admin\Settings;
-use Jeffreyvr\VTTForWordpress\Client\Api;
-use Jeffreyvr\VTTForWordpress\Transformers\PostContentToTTSContent;
+use VoiceThisText\VttForWordPress\Admin\Settings;
+use VoiceThisText\VttForWordPress\Client\Api;
+use VoiceThisText\VttForWordPress\Transformers\PostContentToTTSContent;
 use Jeffreyvr\WPJobScheduler\Interfaces\Jobable;
 use Jeffreyvr\WPJobScheduler\Traits\Dispatchable;
 use Jeffreyvr\WPJobScheduler\Traits\IsJob;

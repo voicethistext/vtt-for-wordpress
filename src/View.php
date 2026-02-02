@@ -1,6 +1,6 @@
 <?php
 
-namespace Jeffreyvr\VTTForWordpress;
+namespace VoiceThisText\VttForWordPress;
 
 use Jeffreyvr\WPViews\WPViews;
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace Jeffreyvr\VTTForWordPress;
+namespace VoiceThisText\VttForWordPress;
 
 class VTTForWordpress
 {
@@ -22,11 +22,11 @@ class VTTForWordpress
     {
         add_action('plugins_loaded', [$this, 'loadTextdomain']);
 
-        new \Jeffreyvr\VTTForWordpress\Admin\Settings;
-        new \Jeffreyvr\VTTForWordpress\Admin\Metabox;
-        new \Jeffreyvr\VTTForWordpress\Filters\AddPlayerToPost;
-        \Jeffreyvr\VTTForWordpress\Actions\GenerateAudioGeneration::init();
-        \Jeffreyvr\VTTForWordpress\Actions\RegenerateAudioGeneration::init();
+        new \VoiceThisText\VttForWordPress\Admin\Settings;
+        new \VoiceThisText\VttForWordPress\Admin\Metabox;
+        new \VoiceThisText\VttForWordPress\Filters\AddPlayerToPost;
+        \VoiceThisText\VttForWordPress\Actions\GenerateAudioGeneration::init();
+        \VoiceThisText\VttForWordPress\Actions\RegenerateAudioGeneration::init();
 
         \Jeffreyvr\WPJobScheduler\WPJobScheduler::instance()
             ->projectRootPath(VTTFORWORDPRESS_PLUGIN_DIR)
