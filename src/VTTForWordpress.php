@@ -28,6 +28,11 @@ class VTTForWordpress
         \VoiceThisText\VttForWordPress\Actions\GenerateAudioGeneration::init();
         \VoiceThisText\VttForWordPress\Actions\RegenerateAudioGeneration::init();
 
+        add_action('init', [$this, 'bootJobScheduler']);
+    }
+
+    public function bootJobScheduler(): void
+    {
         \Jeffreyvr\WPJobScheduler\WPJobScheduler::instance()
             ->projectRootPath(VTTFORWORDPRESS_PLUGIN_DIR)
             ->scheduler(function () {
