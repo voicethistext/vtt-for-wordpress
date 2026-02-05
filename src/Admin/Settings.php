@@ -71,8 +71,8 @@ class Settings
             ->option_level();
 
         $section->add_option('select', [
-            'name' => 'voice_id',
-            'label' => __('Voice', 'vttforwordpress'),
+            'name' => 'provider_id',
+            'label' => __('Provider', 'vttforwordpress'),
             'options' => function () {
                 $apiKey = Settings::get('api.api_key');
 
@@ -80,8 +80,55 @@ class Settings
                     return ['' => 'Please enter API key first'];
                 }
 
-                $response = (new Api($apiKey))
-                    ->get('voices');
+                $response = (new Api($apiKey))->getProviders();
+
+                if ($response->isError()) {
+                    return ['' => 'Request error: ' . $response->getErrorMessage()];
+                }
+
+                if ($response->status() !== 200) {
+                    return ['' => 'Could not fetch providers (status: ' . $response->status() . ')'];
+                }
+
+                $api = $response->json();
+
+                if (empty($api)) {
+                    return ['' => 'Empty response from API'];
+                }
+
+                $choices = ['' => 'Select a provider'];
+
+                if (isset($api['data']) && is_array($api['data'])) {
+                    foreach ($api['data'] as $provider) {
+                        if (!$provider['is_active']) {
+                            continue;
+                        }
+                        $label = sprintf('%s (%s)', $provider['name'], $provider['provider_label']);
+                        $choices[$provider['id']] = $label;
+                    }
+                }
+
+                return $choices;
+            },
+            'description' => __('Select the TTS provider to use for audio generation.', 'vttforwordpress'),
+        ]);
+
+        $section->add_option('select', [
+            'name' => 'voice_id',
+            'label' => __('Voice', 'vttforwordpress'),
+            'options' => function () {
+                $apiKey = Settings::get('api.api_key');
+                $providerId = Settings::get('player.audio_generation.provider_id');
+
+                if (empty($apiKey)) {
+                    return ['' => 'Please enter API key first'];
+                }
+
+                if (empty($providerId)) {
+                    return ['' => 'Please select a provider first'];
+                }
+
+                $response = (new Api($apiKey))->getProviderVoices($providerId);
 
                 if ($response->isError()) {
                     return ['' => 'Request error: ' . $response->getErrorMessage()];
@@ -104,8 +151,8 @@ class Settings
                         $label = sprintf(
                             '%s (%s - %s)',
                             $voice['name'],
-                            $voice['language'],
-                            strtoupper($voice['tier'])
+                            $voice['language_name'] ?? $voice['language'] ?? 'Unknown',
+                            ucfirst($voice['gender'] ?? 'unknown')
                         );
                         $choices[$voice['id']] = $label;
                     }
@@ -114,6 +161,50 @@ class Settings
                 return $choices;
             },
             'description' => __('Voice used to voice the content.', 'vttforwordpress'),
+        ]);
+
+        $section->add_option('select', [
+            'name' => 'model_id',
+            'label' => __('Model', 'vttforwordpress'),
+            'options' => function () {
+                $apiKey = Settings::get('api.api_key');
+                $providerId = Settings::get('player.audio_generation.provider_id');
+
+                if (empty($apiKey)) {
+                    return ['' => 'Please enter API key first'];
+                }
+
+                if (empty($providerId)) {
+                    return ['' => 'Please select a provider first'];
+                }
+
+                $response = (new Api($apiKey))->getProviderModels($providerId);
+
+                if ($response->isError()) {
+                    return ['' => 'Request error: ' . $response->getErrorMessage()];
+                }
+
+                if ($response->status() !== 200) {
+                    return ['' => 'Could not fetch models (status: ' . $response->status() . ')'];
+                }
+
+                $api = $response->json();
+
+                if (empty($api)) {
+                    return ['' => 'Empty response from API'];
+                }
+
+                $choices = ['' => 'Use provider default'];
+
+                if (isset($api['data']) && is_array($api['data'])) {
+                    foreach ($api['data'] as $model) {
+                        $choices[$model['id']] = $model['name'];
+                    }
+                }
+
+                return $choices;
+            },
+            'description' => __('Optionally override the default model for the selected provider.', 'vttforwordpress'),
         ]);
 
         $section->add_option('checkbox', [

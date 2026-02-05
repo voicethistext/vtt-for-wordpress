@@ -62,4 +62,28 @@ class Api
 
         return 'https://voicethistext.com';
     }
+
+    /**
+     * Get all connected TTS providers
+     */
+    public function getProviders(): Response
+    {
+        return $this->get('providers');
+    }
+
+    /**
+     * Get voices for a specific provider
+     */
+    public function getProviderVoices(string $providerId): Response
+    {
+        return $this->get('providers/' . $providerId . '/voices');
+    }
+
+    /**
+     * Get models for a specific provider
+     */
+    public function getProviderModels(string $providerId): Response
+    {
+        return $this->get('providers/' . $providerId . '/models');
+    }
 }

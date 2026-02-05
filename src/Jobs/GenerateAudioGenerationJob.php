@@ -46,9 +46,16 @@ class GenerateAudioGenerationJob implements Jobable
 
         $payload = [
             'text' => $text,
+            'provider_id' => Settings::get('player.audio_generation.provider_id'),
             'voice_id' => Settings::get('player.audio_generation.voice_id'),
             'generate_transcript' => Settings::get('player.audio_generation.generate_transcript') ? true : false,
         ];
+
+        // Add model_id if specified
+        $modelId = Settings::get('player.audio_generation.model_id');
+        if (!empty($modelId)) {
+            $payload['model_id'] = $modelId;
+        }
 
         // Filter out empty values but keep false for generate_transcript
         $payload = array_filter($payload, function ($value, $key) {
