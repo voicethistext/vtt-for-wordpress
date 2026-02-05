@@ -33,6 +33,7 @@ class AddPlayerToPost
         if (! empty($generationId)) {
             // Only show player if generation is completed
             $status = get_post_meta($post->ID, '_vtt_generation_status', true);
+
             if ($status !== 'completed') {
                 return $content;
             }

@@ -29,6 +29,7 @@ class VTTForWordpress
         \VoiceThisText\VttForWordPress\Actions\RegenerateAudioGeneration::init();
 
         add_action('init', [$this, 'bootJobScheduler']);
+
     }
 
     public function bootJobScheduler(): void
