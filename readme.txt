@@ -7,7 +7,7 @@ Tested up to: 6.7
 Stable Tag: 0.1.0
 License: MIT
 
-Integrate VoiceThisText with WordPress to automatically generate AI-powered audio versions of your posts.
+Integrate VoiceThisText with WordPress to automatically generate audio versions of your posts.
 
 == Description ==
 
@@ -16,7 +16,7 @@ VTT for WordPress allows you to easily integrate [VoiceThisText](https://voiceth
 = Features =
 
 * Generate audio versions of your posts using VoiceThisText
-* Choose from multiple AI voices
+* Choose your own TTS Provider
 * Automatically insert the audio player at the top or bottom of posts
 * Optional synchronized transcript highlighting
 * Regenerate audio when content changes
@@ -50,6 +50,9 @@ Yes, you can enable transcript synchronization in the plugin settings. This will
 Simply click the "Regenerate" button in the VoiceThisText metabox when editing your post.
 
 == Changelog ==
+
+= 0.1.1 =
+* Changes to use custom TTS providers
 
 = 0.1.0 =
 * Initial release
