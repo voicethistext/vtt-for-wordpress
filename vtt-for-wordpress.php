@@ -3,8 +3,8 @@
  * VoiceThisText
  *
  * @wordpress-plugin
- * Plugin name:         VoiceThisText
- * Description:         Integrate VoiceThisText.com with WordPress to generate audio versions of your posts.
+ * Plugin name:         VTT For Wordpress
+ * Description:         Plugin to integrate VoiceThisText.com with WordPress
  * Version:             0.1.1
  * Requires at least:   6.0
  * Requires PHP:        8.0
