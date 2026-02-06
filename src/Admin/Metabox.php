@@ -2,44 +2,108 @@
 
 namespace VoiceThisText\VttForWordPress\Admin;
 
-use Jeffreyvr\WPMetaBox\WPMetaBox;
 use VoiceThisText\VttForWordPress\View;
+use VoiceThisText\VttForWordPress\Client\Api;
 
 class Metabox
 {
     public function __construct()
     {
-        add_action('admin_init', [$this, 'register']);
+        add_action('add_meta_boxes', [$this, 'register']);
         add_action('admin_enqueue_scripts', [$this, 'enqueue']);
+        add_action('wp_ajax_vtt_delete_audio', [$this, 'deleteAudio']);
     }
 
-    public function enqueue($hook)
+    public function enqueue($hook): void
     {
-        // Only load on post edit screens
         if (!in_array($hook, ['post.php', 'post-new.php'])) {
             return;
         }
 
-        wp_enqueue_script('alpinejs', plugin_dir_url(VTTFORWORDPRESS_PLUGIN_FILE) . '/assets/js/alpinejs.min.js', [], '3.14.8', ['strategy' => 'defer']);
+        wp_enqueue_script(
+            'vtt-metabox',
+            plugin_dir_url(VTTFORWORDPRESS_PLUGIN_FILE) . 'assets/js/metabox.js',
+            [],
+            VTTFORWORDPRESS_PLUGIN_VERSION,
+            true
+        );
+
+        wp_localize_script('vtt-metabox', 'vttMetabox', [
+            'ajaxUrl' => admin_url('admin-ajax.php'),
+            'nonce' => wp_create_nonce('vtt_generate_audio'),
+            'postId' => get_the_ID(),
+            'i18n' => [
+                'generating' => __('Generating audio...', 'vttforwordpress'),
+                'confirmDelete' => __('Are you sure you want to delete the audio?', 'vttforwordpress'),
+                'error' => __('An error occurred', 'vttforwordpress'),
+            ]
+        ]);
+
+        wp_enqueue_style(
+            'vtt-metabox',
+            plugin_dir_url(VTTFORWORDPRESS_PLUGIN_FILE) . 'assets/css/metabox.css',
+            [],
+            VTTFORWORDPRESS_PLUGIN_VERSION
+        );
     }
 
-    public function register()
+    public function register(): void
     {
-        if (! Settings::get('api.api_key')) {
+        if (!SettingsPage::get('api_key')) {
             return;
         }
 
-        $meta_box = WPMetaBox::post('VoiceThisText')
-            ->set_post_type('post');
+        $postTypes = SettingsPage::get('post_types', ['post']);
 
-        $meta_box->add_callback(function () {
-            global $post;
+        foreach ((array)$postTypes as $postType) {
+            add_meta_box(
+                'vtt-audio-generation',
+                __('VoiceThisText', 'vttforwordpress'),
+                [$this, 'render'],
+                $postType,
+                'side',
+                'default'
+            );
+        }
+    }
 
-            $generationId = get_post_meta($post->ID, '_vtt_generation_id', true);
+    public function render(\WP_Post $post): void
+    {
+        $generationId = get_post_meta($post->ID, '_vtt_generation_id', true);
+        $status = get_post_meta($post->ID, '_vtt_generation_status', true);
+        $generatedAt = get_post_meta($post->ID, '_vtt_audio_generated_at', true);
+        $error = get_post_meta($post->ID, '_vtt_error', true);
+        $baseUrl = Api::getBaseUrl();
 
-            return View::render('admin.meta-box', compact('generationId', 'post'));
-        });
+        echo View::render('admin.metabox', compact(
+            'post',
+            'generationId',
+            'status',
+            'generatedAt',
+            'error',
+            'baseUrl'
+        ));
+    }
 
-        $meta_box->make();
+    public function deleteAudio(): void
+    {
+        if (!check_ajax_referer('vtt_generate_audio', 'nonce', false)) {
+            wp_send_json_error(['message' => __('Invalid security token', 'vttforwordpress')]);
+        }
+
+        $postId = isset($_POST['postId']) ? absint($_POST['postId']) : 0;
+
+        if (!$postId || !current_user_can('edit_post', $postId)) {
+            wp_send_json_error(['message' => __('Permission denied', 'vttforwordpress')]);
+        }
+
+        delete_post_meta($postId, '_vtt_generation_id');
+        delete_post_meta($postId, '_vtt_generation_status');
+        delete_post_meta($postId, '_vtt_audio_generated_at');
+        delete_post_meta($postId, '_vtt_error');
+
+        wp_send_json_success([
+            'message' => __('Audio deleted successfully', 'vttforwordpress'),
+        ]);
     }
 }

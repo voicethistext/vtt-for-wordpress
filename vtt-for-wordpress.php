@@ -1,10 +1,10 @@
 <?php
 /**
- * VTTForWordpress
+ * VoiceThisText
  *
  * @wordpress-plugin
- * Plugin name:         VTT For Wordpress
- * Description:         Plugin to integrate VoiceThisText.com with WordPress
+ * Plugin name:         VoiceThisText
+ * Description:         Integrate VoiceThisText.com with WordPress to generate audio versions of your posts.
  * Version:             0.1.1
  * Requires at least:   6.0
  * Requires PHP:        8.0
@@ -12,8 +12,14 @@
  * Author URI:          https://vanrossum.dev
  * Text Domain:         vttforwordpress
  * Domain Path:         /languages
- * License:             MIT
+ * License:             GPLv2 or later
+ * License URI:         https://www.gnu.org/licenses/gpl-2.0.html
  */
+
+// Exit if accessed directly.
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 use VoiceThisText\VttForWordPress\VTTForWordpress;
 

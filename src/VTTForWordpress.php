@@ -22,7 +22,8 @@ class VTTForWordpress
     {
         add_action('plugins_loaded', [$this, 'loadTextdomain']);
 
-        new \VoiceThisText\VttForWordPress\Admin\Settings;
+        new \VoiceThisText\VttForWordPress\Admin\SettingsPage;
+        new \VoiceThisText\VttForWordPress\Admin\AjaxHandler;
         new \VoiceThisText\VttForWordPress\Admin\Metabox;
         new \VoiceThisText\VttForWordPress\Filters\AddPlayerToPost;
         \VoiceThisText\VttForWordPress\Actions\GenerateAudioGeneration::init();

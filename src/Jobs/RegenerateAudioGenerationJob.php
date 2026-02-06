@@ -2,7 +2,7 @@
 
 namespace VoiceThisText\VttForWordPress\Jobs;
 
-use VoiceThisText\VttForWordPress\Admin\Settings;
+use VoiceThisText\VttForWordPress\Admin\SettingsPage;
 use VoiceThisText\VttForWordPress\Client\Api;
 use VoiceThisText\VttForWordPress\Transformers\PostContentToTTSContent;
 use Jeffreyvr\WPJobScheduler\Interfaces\Jobable;
@@ -33,7 +33,7 @@ class RegenerateAudioGenerationJob implements Jobable
 
     public function handle()
     {
-        $client = new Api(Settings::get('api.api_key'));
+        $client = new Api(SettingsPage::get('api_key'));
 
         $post = get_post($this->postId);
         $title = get_the_title($this->postId);

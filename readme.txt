@@ -1,11 +1,12 @@
-=== VTT for WordPress ===
+=== VoiceThisText ===
 Author URI: https://vanrossum.dev
 Plugin URI: https://vanrossum.dev
 Contributors: jeffreyvr
 Requires at least: 6.0
 Tested up to: 6.7
-Stable Tag: 0.1.0
-License: MIT
+Stable Tag: 0.1.1
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Integrate VoiceThisText with WordPress to automatically generate audio versions of your posts.
 

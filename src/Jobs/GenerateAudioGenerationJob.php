@@ -2,7 +2,7 @@
 
 namespace VoiceThisText\VttForWordPress\Jobs;
 
-use VoiceThisText\VttForWordPress\Admin\Settings;
+use VoiceThisText\VttForWordPress\Admin\SettingsPage;
 use VoiceThisText\VttForWordPress\Client\Api;
 use VoiceThisText\VttForWordPress\Transformers\PostContentToTTSContent;
 use Jeffreyvr\WPJobScheduler\Interfaces\Jobable;
@@ -33,7 +33,7 @@ class GenerateAudioGenerationJob implements Jobable
 
     public function handle()
     {
-        $client = new Api(Settings::get('api.api_key'));
+        $client = new Api(SettingsPage::get('api_key'));
 
         $post = get_post($this->postId);
         $title = get_the_title($this->postId);
@@ -46,13 +46,13 @@ class GenerateAudioGenerationJob implements Jobable
 
         $payload = [
             'text' => $text,
-            'provider_id' => Settings::get('player.audio_generation.provider_id'),
-            'voice_id' => Settings::get('player.audio_generation.voice_id'),
-            'generate_transcript' => Settings::get('player.audio_generation.generate_transcript') ? true : false,
+            'provider_id' => SettingsPage::get('provider_id'),
+            'voice_id' => SettingsPage::get('voice_id'),
+            'generate_transcript' => SettingsPage::get('generate_transcript') ? true : false,
         ];
 
         // Add model_id if specified
-        $modelId = Settings::get('player.audio_generation.model_id');
+        $modelId = SettingsPage::get('model_id');
         if (!empty($modelId)) {
             $payload['model_id'] = $modelId;
         }

@@ -2,9 +2,9 @@
 
 namespace VoiceThisText\VttForWordPress\Actions;
 
-use VoiceThisText\VttForWordPress\View;
-use VoiceThisText\VttForWordPress\Admin\Settings;
+use VoiceThisText\VttForWordPress\Admin\SettingsPage;
 use VoiceThisText\VttForWordPress\Client\Api;
+use VoiceThisText\VttForWordPress\View;
 
 class RegenerateAudioGeneration
 {
@@ -94,7 +94,7 @@ class RegenerateAudioGeneration
 
     protected function checkGenerationStatus(string $generationId, int $postId): string
     {
-        $client = new Api(Settings::get('api.api_key'));
+        $client = new Api(SettingsPage::get('api_key'));
         $response = $client->get('audio-generations/' . $generationId);
 
         if ($response->isError() || $response->status() !== 200) {

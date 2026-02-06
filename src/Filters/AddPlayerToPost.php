@@ -3,7 +3,7 @@
 namespace VoiceThisText\VttForWordPress\Filters;
 
 use VoiceThisText\VttForWordPress\View;
-use VoiceThisText\VttForWordPress\Admin\Settings;
+use VoiceThisText\VttForWordPress\Admin\SettingsPage;
 use VoiceThisText\VttForWordPress\Client\Api;
 
 class AddPlayerToPost
@@ -24,7 +24,13 @@ class AddPlayerToPost
 
         $generationId = get_post_meta($post->ID, '_vtt_generation_id', true);
 
-        $append = Settings::get('player.post.append_to_post', false);
+        // Check if this post type is supported
+        $postTypes = SettingsPage::get('post_types', ['post']);
+        if (!in_array($post->post_type, (array)$postTypes)) {
+            return $content;
+        }
+
+        $append = SettingsPage::get('append_to_post', false);
 
         if(! $append) {
             return $content;
@@ -62,7 +68,13 @@ class AddPlayerToPost
         }
 
         $generationId = get_post_meta($post->ID, '_vtt_generation_id', true);
-        $enableTranscriptSync = Settings::get('player.transcript.enable_transcript_sync', false);
+        // Check if this post type is supported
+        $postTypes = SettingsPage::get('post_types', ['post']);
+        if (!in_array($post->post_type, (array)$postTypes)) {
+            return;
+        }
+
+        $enableTranscriptSync = SettingsPage::get('enable_transcript_sync', false);
 
         if (empty($generationId) || ! $enableTranscriptSync) {
             return;
@@ -75,7 +87,7 @@ class AddPlayerToPost
         }
 
         $baseUrl = Api::getBaseUrl();
-        $targetSelector = Settings::get('player.transcript.target_selector', '.entry-content');
+        $targetSelector = SettingsPage::get('content_selector', '.entry-content');
 
         echo View::render('transcript-sync', compact('generationId', 'baseUrl', 'targetSelector'));
     }
