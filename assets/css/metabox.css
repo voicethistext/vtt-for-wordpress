@@ -1,0 +1,194 @@
+/**
+ * VoiceThisText Metabox Styles
+ * Native WordPress styling
+ */
+
+.vtt-metabox {
+    margin: -6px -12px -12px;
+    padding: 12px;
+}
+
+/* Status badges */
+.vtt-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 3px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 12px;
+}
+
+.vtt-status .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+.vtt-status .spinner {
+    float: none;
+    margin: 0;
+}
+
+.vtt-status--completed {
+    background: #edfaef;
+    color: #1e4620;
+}
+
+.vtt-status--processing {
+    background: #f0f6fc;
+    color: #0a4b78;
+}
+
+.vtt-status--failed {
+    background: #fcf0f1;
+    color: #8a1f1f;
+}
+
+/* Warning notice for content changed */
+.vtt-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 3px;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.vtt-notice .dashicons {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.vtt-notice--warning {
+    background: #fcf9e8;
+    color: #6e5a00;
+}
+
+/* Audio player */
+.vtt-player {
+    margin-bottom: 6px;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.vtt-player iframe {
+    display: block;
+}
+
+/* Meta info */
+.vtt-meta {
+    color: #646970;
+    font-size: 12px;
+    margin: 0 0 12px;
+}
+
+/* Actions */
+.vtt-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.vtt-actions .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.vtt-actions .button .dashicons {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+    line-height: 1;
+}
+
+.vtt-btn-delete {
+    color: #b32d2e !important;
+    border-color: #b32d2e !important;
+}
+
+.vtt-btn-delete:hover {
+    background: #fcf0f1 !important;
+}
+
+.vtt-btn-delete .dashicons {
+    color: inherit;
+}
+
+/* Progress */
+.vtt-progress {
+    margin-bottom: 12px;
+}
+
+.vtt-progress-bar {
+    height: 4px;
+    background: #dcdcde;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.vtt-progress-bar-inner {
+    height: 100%;
+    background: #2271b1;
+    width: 0%;
+    animation: vtt-progress 2s ease-in-out infinite;
+}
+
+@keyframes vtt-progress {
+    0% {
+        width: 0%;
+        margin-left: 0;
+    }
+    50% {
+        width: 70%;
+        margin-left: 15%;
+    }
+    100% {
+        width: 0%;
+        margin-left: 100%;
+    }
+}
+
+.vtt-progress .description {
+    margin: 0;
+}
+
+/* Initial state */
+.vtt-initial .description {
+    margin: 0 0 12px;
+}
+
+.vtt-initial .button {
+    width: 100%;
+    justify-content: center;
+}
+
+.vtt-initial .button .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+/* Unsaved notice */
+.vtt-unsaved-notice {
+    margin-bottom: 12px;
+}
+
+.vtt-unsaved-notice .notice {
+    margin: 0;
+    padding: 8px 12px;
+}
+
+/* Inline notice fix */
+.vtt-metabox .notice.inline {
+    margin: 0 0 12px;
+    padding: 8px 12px;
+}

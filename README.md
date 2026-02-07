@@ -1,10 +1,10 @@
-# VTT for WordPress
+# VoiceThisText
 
 Integrate [VoiceThisText](https://voicethistext.com) with WordPress to automatically generate audio versions of your posts using your own TTS provider.
 
 ## Description
 
-VTT for WordPress allows you to easily integrate [VoiceThisText](https://voicethistext.com) with your WordPress site. Automatically generate high-quality AI-powered audio versions of your blog posts, giving your readers the option to listen instead of read.
+VoiceThisText allows you to easily integrate [VoiceThisText](https://voicethistext.com) with your WordPress site. Automatically generate high-quality AI-powered audio versions of your blog posts, giving your readers the option to listen instead of read.
 
 VoiceThisText connects to your own TTS provider accounts (ElevenLabs, OpenAI, etc.), so you have full control over the voices and models used.
 

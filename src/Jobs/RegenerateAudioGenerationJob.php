@@ -2,8 +2,9 @@
 
 namespace VoiceThisText\VttForWordPress\Jobs;
 
-use VoiceThisText\VttForWordPress\Admin\Settings;
+use VoiceThisText\VttForWordPress\Admin\SettingsPage;
 use VoiceThisText\VttForWordPress\Client\Api;
+use VoiceThisText\VttForWordPress\Helpers\ContentHasher;
 use VoiceThisText\VttForWordPress\Transformers\PostContentToTTSContent;
 use Jeffreyvr\WPJobScheduler\Interfaces\Jobable;
 use Jeffreyvr\WPJobScheduler\Traits\Dispatchable;
@@ -33,7 +34,7 @@ class RegenerateAudioGenerationJob implements Jobable
 
     public function handle()
     {
-        $client = new Api(Settings::get('api.api_key'));
+        $client = new Api(SettingsPage::get('api_key'));
 
         $post = get_post($this->postId);
         $title = get_the_title($this->postId);
@@ -42,7 +43,7 @@ class RegenerateAudioGenerationJob implements Jobable
             ->transform();
 
         // Prepend title to content
-        $text = $title . "\n\n" . $content;
+        $text = "<h1>{$title}</h1>\n" . $content;
 
         $generationId = $this->getGenerationId();
 
@@ -75,5 +76,6 @@ class RegenerateAudioGenerationJob implements Jobable
         // Update status to pending since audio is being regenerated
         update_post_meta($this->postId, '_vtt_generation_status', $data['data']['status'] ?? 'pending');
         update_post_meta($this->postId, '_vtt_audio_regenerated_at', time());
+        ContentHasher::store($this->postId);
     }
 }

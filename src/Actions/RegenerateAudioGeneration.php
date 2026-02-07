@@ -3,8 +3,6 @@
 namespace VoiceThisText\VttForWordPress\Actions;
 
 use VoiceThisText\VttForWordPress\View;
-use VoiceThisText\VttForWordPress\Admin\Settings;
-use VoiceThisText\VttForWordPress\Client\Api;
 
 class RegenerateAudioGeneration
 {
@@ -41,6 +39,9 @@ class RegenerateAudioGeneration
             wp_send_json_error(['message' => 'You do not have permission to edit this post']);
         }
 
+        // Store when regeneration started for timeout tracking
+        update_post_meta($postId, '_vtt_generation_started_at', time());
+
         \VoiceThisText\VttForWordPress\Jobs\RegenerateAudioGenerationJob::dispatch(null, [
             'postId' => $postId,
         ]);
@@ -69,45 +70,35 @@ class RegenerateAudioGeneration
 
         $payload = [];
         $generationId = get_post_meta($postId, '_vtt_generation_id', true);
+        $status = get_post_meta($postId, '_vtt_generation_status', true);
+        $startedAt = (int) get_post_meta($postId, '_vtt_generation_started_at', true);
+        $timeout = 5 * MINUTE_IN_SECONDS;
 
-        if (empty($generationId)) {
-            // Job hasn't created the generation yet
-            $payload['mayPoll'] = true;
+        // Check for timeout (fallback if webhook fails)
+        if ($startedAt && (time() - $startedAt) > $timeout && $status !== 'completed') {
+            update_post_meta($postId, '_vtt_generation_status', 'failed');
+            update_post_meta($postId, '_vtt_error', __('Regeneration timed out', 'vttforwordpress'));
+            delete_post_meta($postId, '_vtt_generation_started_at');
+            $payload['mayPoll'] = false;
+            $payload['html'] = '<p style="color: red;">Audio regeneration timed out. Please try again.</p>';
+            wp_send_json_success($payload);
+        }
+
+        if ($status === 'completed') {
+            delete_post_meta($postId, '_vtt_generation_started_at');
+            $payload['mayPoll'] = false;
+            $payload['html'] = '';
+        } elseif ($status === 'failed') {
+            delete_post_meta($postId, '_vtt_generation_started_at');
+            $payload['mayPoll'] = false;
+            $error = get_post_meta($postId, '_vtt_error', true);
+            $payload['html'] = '<p style="color: red;">' . esc_html($error ?: __('Audio regeneration failed.', 'vttforwordpress')) . '</p>';
         } else {
-            // Check status from API
-            $status = $this->checkGenerationStatus($generationId, $postId);
-
-            if ($status === 'completed') {
-                $payload['mayPoll'] = false;
-                $payload['html'] = '';
-            } elseif ($status === 'failed') {
-                $payload['mayPoll'] = false;
-                $payload['html'] = '<p style="color: red;">Audio regeneration failed.</p>';
-            } else {
-                // Still pending/processing
-                $payload['mayPoll'] = true;
-            }
+            // Still pending/processing
+            $payload['mayPoll'] = true;
         }
 
         wp_send_json_success($payload);
-    }
-
-    protected function checkGenerationStatus(string $generationId, int $postId): string
-    {
-        $client = new Api(Settings::get('api.api_key'));
-        $response = $client->get('audio-generations/' . $generationId);
-
-        if ($response->isError() || $response->status() !== 200) {
-            return 'pending';
-        }
-
-        $data = $response->json();
-        $status = $data['data']['status'] ?? 'pending';
-
-        // Update the stored status
-        update_post_meta($postId, '_vtt_generation_status', $status);
-
-        return $status;
     }
 
     public function render()

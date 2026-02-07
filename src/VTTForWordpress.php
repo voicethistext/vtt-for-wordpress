@@ -22,8 +22,11 @@ class VTTForWordpress
     {
         add_action('plugins_loaded', [$this, 'loadTextdomain']);
 
-        new \VoiceThisText\VttForWordPress\Admin\Settings;
+        new \VoiceThisText\VttForWordPress\Admin\SettingsPage;
+        new \VoiceThisText\VttForWordPress\Admin\AjaxHandler;
         new \VoiceThisText\VttForWordPress\Admin\Metabox;
+        new \VoiceThisText\VttForWordPress\Admin\PostsListIntegration;
+        new \VoiceThisText\VttForWordPress\Api\WebhookController;
         new \VoiceThisText\VttForWordPress\Filters\AddPlayerToPost;
         \VoiceThisText\VttForWordPress\Actions\GenerateAudioGeneration::init();
         \VoiceThisText\VttForWordPress\Actions\RegenerateAudioGeneration::init();
@@ -37,7 +40,7 @@ class VTTForWordpress
         \Jeffreyvr\WPJobScheduler\WPJobScheduler::instance()
             ->projectRootPath(VTTFORWORDPRESS_PLUGIN_DIR)
             ->scheduler(function () {
-                // here we will put the scheduled jobs
+                // Jobs are dispatched on-demand, no scheduled jobs needed
             })
             ->boot();
     }
