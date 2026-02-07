@@ -4,7 +4,7 @@ Plugin URI: https://vanrossum.dev
 Contributors: jeffreyvr
 Requires at least: 6.0
 Tested up to: 6.7
-Stable Tag: 0.1.1
+Stable Tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,8 +18,11 @@ VTT for WordPress allows you to easily integrate [VoiceThisText](https://voiceth
 
 * Generate audio versions of your posts using VoiceThisText
 * Choose your own TTS Provider
+* Customizable JavaScript player (variant, theme, accent color)
+* Toggle mode for "Listen to article" button
 * Automatically insert the audio player at the top or bottom of posts
-* Optional synchronized transcript highlighting
+* Built-in transcript display with word highlighting
+* Optional synchronized transcript highlighting on post content
 * Regenerate audio when content changes
 
 = Requirements =
@@ -51,6 +54,14 @@ Yes, you can enable transcript synchronization in the plugin settings. This will
 Simply click the "Regenerate" button in the VoiceThisText metabox when editing your post.
 
 == Changelog ==
+
+= 0.2.0 =
+* New JavaScript-based player (replaces iframe)
+* Player customization: variant (default/compact), theme, accent color
+* Toggle mode for "Listen to article" button
+* Built-in transcript display options
+* Show/hide volume, speed, and download controls
+* Transcript sync now uses native player feature
 
 = 0.1.1 =
 * Changes to use custom TTS providers
