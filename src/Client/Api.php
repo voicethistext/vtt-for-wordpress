@@ -91,4 +91,12 @@ class Api
     {
         return $this->get('providers/' . $providerId . '/models');
     }
+
+    /**
+     * Get a generation by UUID
+     */
+    public function getGeneration(string $generationId): Response
+    {
+        return $this->get('generations/' . $generationId);
+    }
 }

@@ -77,6 +77,13 @@ class Metabox
         $baseUrl = Api::getBaseUrl();
         $contentChanged = ContentHasher::hasChanged($post->ID);
 
+        // Auto-check status if stuck in pending/processing (webhook may have failed)
+        if (!empty($generationId) && in_array($status, ['pending', 'processing'])) {
+            $status = $this->syncGenerationStatus($post->ID, $generationId, $status);
+            $generatedAt = get_post_meta($post->ID, '_vtt_audio_generated_at', true);
+            $error = get_post_meta($post->ID, '_vtt_error', true);
+        }
+
         echo View::render('admin.metabox', compact(
             'post',
             'generationId',
@@ -86,6 +93,44 @@ class Metabox
             'baseUrl',
             'contentChanged'
         ));
+    }
+
+    /**
+     * Sync generation status from API (fallback when webhook fails)
+     */
+    private function syncGenerationStatus(int $postId, string $generationId, string $currentStatus): string
+    {
+        $apiKey = SettingsPage::get('api_key');
+        if (empty($apiKey)) {
+            return $currentStatus;
+        }
+
+        $response = (new Api($apiKey))->getGeneration($generationId);
+
+        if ($response->isError() || $response->status() !== 200) {
+            return $currentStatus;
+        }
+
+        $data = $response->json();
+        $apiStatus = $data['data']['status'] ?? null;
+
+        if (!$apiStatus || $apiStatus === $currentStatus) {
+            return $currentStatus;
+        }
+
+        // Update local status to match API
+        update_post_meta($postId, '_vtt_generation_status', $apiStatus);
+
+        if ($apiStatus === 'completed') {
+            $completedAt = $data['data']['completed_at'] ?? current_time('mysql');
+            update_post_meta($postId, '_vtt_audio_generated_at', $completedAt);
+            delete_post_meta($postId, '_vtt_error');
+        } elseif ($apiStatus === 'failed') {
+            $error = $data['data']['error'] ?? __('Generation failed', 'vttforwordpress');
+            update_post_meta($postId, '_vtt_error', $error);
+        }
+
+        return $apiStatus;
     }
 
     public function deleteAudio(): void
