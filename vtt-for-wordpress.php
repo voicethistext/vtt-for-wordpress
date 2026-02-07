@@ -3,7 +3,7 @@
  * VoiceThisText
  *
  * @wordpress-plugin
- * Plugin name:         VTT For Wordpress
+ * Plugin name:         VoiceThisText
  * Description:         Plugin to integrate VoiceThisText.com with WordPress
  * Version:             0.2.2
  * Requires at least:   6.0
