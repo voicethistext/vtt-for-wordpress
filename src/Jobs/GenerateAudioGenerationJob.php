@@ -4,6 +4,7 @@ namespace VoiceThisText\VttForWordPress\Jobs;
 
 use VoiceThisText\VttForWordPress\Admin\SettingsPage;
 use VoiceThisText\VttForWordPress\Client\Api;
+use VoiceThisText\VttForWordPress\Helpers\ContentHasher;
 use VoiceThisText\VttForWordPress\Transformers\PostContentToTTSContent;
 use Jeffreyvr\WPJobScheduler\Interfaces\Jobable;
 use Jeffreyvr\WPJobScheduler\Traits\Dispatchable;
@@ -42,7 +43,7 @@ class GenerateAudioGenerationJob implements Jobable
             ->transform();
 
         // Prepend title to content
-        $text = $title . "\n\n" . $content;
+        $text = "<h1>{$title}</h1>\n" . $content;
 
         $payload = [
             'text' => $text,
@@ -91,9 +92,11 @@ class GenerateAudioGenerationJob implements Jobable
         if (isset($data['data']['id'])) {
             update_post_meta($this->postId, '_vtt_generation_id', $data['data']['id']);
             update_post_meta($this->postId, '_vtt_generation_status', $data['data']['status'] ?? 'pending');
+            ContentHasher::store($this->postId);
         } elseif (isset($data['id'])) {
             update_post_meta($this->postId, '_vtt_generation_id', $data['id']);
             update_post_meta($this->postId, '_vtt_generation_status', $data['status'] ?? 'pending');
+            ContentHasher::store($this->postId);
         }
     }
 }

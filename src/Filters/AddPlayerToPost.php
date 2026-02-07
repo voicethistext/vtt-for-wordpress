@@ -8,10 +8,12 @@ use VoiceThisText\VttForWordPress\Client\Api;
 
 class AddPlayerToPost
 {
+    private bool $scriptEnqueued = false;
+
     public function __construct()
     {
         add_filter('the_content', [$this, 'apply']);
-        add_action('wp_footer', [$this, 'addTranscriptSync']);
+        add_action('wp_footer', [$this, 'enqueueEmbedScript'], 5);
     }
 
     public function apply($content)
@@ -46,8 +48,44 @@ class AddPlayerToPost
 
             $originalContent = $content;
 
-            $baseUrl = Api::getBaseUrl();
-            $player = View::render('player', compact('generationId', 'baseUrl'));
+            // Mark that we need to enqueue the script
+            $this->scriptEnqueued = true;
+
+            // Get player settings
+            $variant = SettingsPage::get('player_variant', 'default');
+            $theme = SettingsPage::get('player_theme', 'auto');
+            $color = SettingsPage::get('player_color', '');
+            $mode = SettingsPage::get('player_mode', 'default');
+            $toggleText = SettingsPage::get('toggle_text', '');
+            $toggleStopText = SettingsPage::get('toggle_stop_text', '');
+            $toggleVariant = SettingsPage::get('toggle_variant', 'outline');
+            $showDownload = SettingsPage::get('show_download', '') === '1';
+            $showVolume = SettingsPage::get('show_volume', '1') === '1';
+            $showSpeed = SettingsPage::get('show_speed', '1') === '1';
+            $transcript = SettingsPage::get('player_transcript', 'false');
+
+            // Transcript sync via built-in player feature
+            $enableTranscriptSync = SettingsPage::get('enable_transcript_sync', false);
+            $transcriptTarget = '';
+            if ($enableTranscriptSync) {
+                $transcriptTarget = SettingsPage::get('content_selector', '.entry-content');
+            }
+
+            $player = View::render('player', compact(
+                'generationId',
+                'variant',
+                'theme',
+                'color',
+                'mode',
+                'toggleText',
+                'toggleStopText',
+                'toggleVariant',
+                'showDownload',
+                'showVolume',
+                'showSpeed',
+                'transcript',
+                'transcriptTarget'
+            ));
 
             if($append === 'top') {
                 return $player . $originalContent;
@@ -59,36 +97,19 @@ class AddPlayerToPost
         return $content;
     }
 
-    public function addTranscriptSync()
+    public function enqueueEmbedScript()
     {
-        global $post;
-
-        if (! is_singular()) {
-            return;
-        }
-
-        $generationId = get_post_meta($post->ID, '_vtt_generation_id', true);
-        // Check if this post type is supported
-        $postTypes = SettingsPage::get('post_types', ['post']);
-        if (!in_array($post->post_type, (array)$postTypes)) {
-            return;
-        }
-
-        $enableTranscriptSync = SettingsPage::get('enable_transcript_sync', false);
-
-        if (empty($generationId) || ! $enableTranscriptSync) {
-            return;
-        }
-
-        // Only add transcript sync if generation is completed
-        $status = get_post_meta($post->ID, '_vtt_generation_status', true);
-        if ($status !== 'completed') {
+        if (!$this->scriptEnqueued) {
             return;
         }
 
         $baseUrl = Api::getBaseUrl();
-        $targetSelector = SettingsPage::get('content_selector', '.entry-content');
+        echo '<script src="' . esc_url($baseUrl . '/js/embed.min.js') . '" defer></script>';
 
-        echo View::render('transcript-sync', compact('generationId', 'baseUrl', 'targetSelector'));
+        // Add transcript highlight styling if transcript sync is enabled
+        $enableTranscriptSync = SettingsPage::get('enable_transcript_sync', false);
+        if ($enableTranscriptSync) {
+            echo '<style>.vtt-word-active { background-color: rgba(251, 191, 36, 0.5); }</style>';
+        }
     }
 }

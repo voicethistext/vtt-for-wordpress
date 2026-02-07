@@ -38,4 +38,9 @@ function vttForWordpress()
     return VTTForWordpress::instance();
 }
 
+// Deactivation hook - unregister webhook
+register_deactivation_hook(__FILE__, function () {
+    \VoiceThisText\VttForWordPress\Api\WebhookController::unregister();
+});
+
 vttForWordpress();

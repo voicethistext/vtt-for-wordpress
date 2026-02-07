@@ -2,6 +2,7 @@
 
 namespace VoiceThisText\VttForWordPress\Admin;
 
+use VoiceThisText\VttForWordPress\Api\WebhookController;
 use VoiceThisText\VttForWordPress\Client\Api;
 
 class SettingsPage
@@ -14,6 +15,7 @@ class SettingsPage
         add_action('admin_menu', [$this, 'addMenuPage']);
         add_action('admin_init', [$this, 'registerSettings']);
         add_action('admin_init', [$this, 'maybeMigrate']);
+        add_action('update_option_' . self::OPTION_NAME, [$this, 'onOptionUpdate'], 10, 2);
 
         new AjaxHandler();
     }
@@ -52,7 +54,7 @@ class SettingsPage
         }
 
         // Text fields
-        $textFields = ['api_key', 'content_selector'];
+        $textFields = ['api_key', 'content_selector', 'player_color', 'toggle_text', 'toggle_stop_text'];
         foreach ($textFields as $field) {
             if (isset($input[$field])) {
                 $sanitized[$field] = sanitize_text_field($input[$field]);
@@ -60,13 +62,13 @@ class SettingsPage
         }
 
         // Select fields (IDs)
-        $selectFields = ['provider_id', 'voice_id', 'model_id', 'append_to_post'];
+        $selectFields = ['provider_id', 'voice_id', 'model_id', 'append_to_post', 'player_variant', 'player_theme', 'player_mode', 'toggle_variant', 'player_transcript'];
         foreach ($selectFields as $field) {
             $sanitized[$field] = isset($input[$field]) ? sanitize_text_field($input[$field]) : '';
         }
 
         // Checkboxes
-        $checkboxFields = ['generate_transcript', 'enable_transcript_sync'];
+        $checkboxFields = ['generate_transcript', 'enable_transcript_sync', 'show_download', 'show_volume', 'show_speed'];
         foreach ($checkboxFields as $field) {
             $sanitized[$field] = !empty($input[$field]) ? '1' : '';
         }
@@ -79,6 +81,25 @@ class SettingsPage
         }
 
         return $sanitized;
+    }
+
+    /**
+     * Handle option updates - register webhook when API key changes.
+     */
+    public function onOptionUpdate(array $oldValue, array $newValue): void
+    {
+        $oldApiKey = $oldValue['api_key'] ?? '';
+        $newApiKey = $newValue['api_key'] ?? '';
+
+        // API key was added or changed
+        if ($newApiKey && $newApiKey !== $oldApiKey) {
+            WebhookController::register();
+        }
+
+        // API key was removed
+        if ($oldApiKey && !$newApiKey) {
+            WebhookController::unregister();
+        }
     }
 
     public function maybeMigrate(): void
@@ -131,6 +152,19 @@ class SettingsPage
         $contentSelector = self::get('content_selector', '.entry-content');
         $appendToPost = self::get('append_to_post', '');
         $postTypes = self::get('post_types', ['post']);
+
+        // Player settings
+        $playerVariant = self::get('player_variant', 'default');
+        $playerTheme = self::get('player_theme', 'auto');
+        $playerColor = self::get('player_color', '');
+        $playerMode = self::get('player_mode', 'default');
+        $toggleText = self::get('toggle_text', '');
+        $toggleStopText = self::get('toggle_stop_text', '');
+        $toggleVariant = self::get('toggle_variant', 'outline');
+        $showDownload = self::get('show_download', '');
+        $showVolume = self::get('show_volume', '1');
+        $showSpeed = self::get('show_speed', '1');
+        $playerTranscript = self::get('player_transcript', 'false');
 
         $providers = $this->getProviders($apiKey);
         $voices = !empty($providerId) && !empty($apiKey) ? $this->getVoices($apiKey, $providerId) : [];
@@ -282,6 +316,116 @@ class SettingsPage
                     </tr>
                 </table>
 
+                <h2><?php esc_html_e('Player Settings', 'vttforwordpress'); ?></h2>
+                <table class="form-table">
+                    <tr>
+                        <th scope="row">
+                            <label for="player_variant"><?php esc_html_e('Player Variant', 'vttforwordpress'); ?></label>
+                        </th>
+                        <td>
+                            <select name="<?php echo self::OPTION_NAME; ?>[player_variant]" id="player_variant">
+                                <option value="default" <?php selected($playerVariant, 'default'); ?>><?php esc_html_e('Default', 'vttforwordpress'); ?></option>
+                                <option value="compact" <?php selected($playerVariant, 'compact'); ?>><?php esc_html_e('Compact', 'vttforwordpress'); ?></option>
+                            </select>
+                            <p class="description"><?php esc_html_e('Choose between a full-size or compact player.', 'vttforwordpress'); ?></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            <label for="player_theme"><?php esc_html_e('Theme', 'vttforwordpress'); ?></label>
+                        </th>
+                        <td>
+                            <select name="<?php echo self::OPTION_NAME; ?>[player_theme]" id="player_theme">
+                                <option value="auto" <?php selected($playerTheme, 'auto'); ?>><?php esc_html_e('Auto (system preference)', 'vttforwordpress'); ?></option>
+                                <option value="light" <?php selected($playerTheme, 'light'); ?>><?php esc_html_e('Light', 'vttforwordpress'); ?></option>
+                                <option value="dark" <?php selected($playerTheme, 'dark'); ?>><?php esc_html_e('Dark', 'vttforwordpress'); ?></option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            <label for="player_color"><?php esc_html_e('Accent Color', 'vttforwordpress'); ?></label>
+                        </th>
+                        <td>
+                            <input type="text" name="<?php echo self::OPTION_NAME; ?>[player_color]" id="player_color" value="<?php echo esc_attr($playerColor); ?>" class="regular-text" placeholder="#18181b">
+                            <p class="description"><?php esc_html_e('Hex color for the player accent (e.g., #8b5cf6). Leave empty for default.', 'vttforwordpress'); ?></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            <label for="player_transcript"><?php esc_html_e('Transcript Display', 'vttforwordpress'); ?></label>
+                        </th>
+                        <td>
+                            <select name="<?php echo self::OPTION_NAME; ?>[player_transcript]" id="player_transcript">
+                                <option value="false" <?php selected($playerTranscript, 'false'); ?>><?php esc_html_e('Hidden', 'vttforwordpress'); ?></option>
+                                <option value="true" <?php selected($playerTranscript, 'true'); ?>><?php esc_html_e('Toggleable', 'vttforwordpress'); ?></option>
+                                <option value="below" <?php selected($playerTranscript, 'below'); ?>><?php esc_html_e('Always visible below player', 'vttforwordpress'); ?></option>
+                            </select>
+                            <p class="description"><?php esc_html_e('How to display the transcript in the player.', 'vttforwordpress'); ?></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><?php esc_html_e('Player Controls', 'vttforwordpress'); ?></th>
+                        <td>
+                            <fieldset>
+                                <label style="display: block; margin-bottom: 5px;">
+                                    <input type="checkbox" name="<?php echo self::OPTION_NAME; ?>[show_volume]" value="1" <?php checked($showVolume, '1'); ?>>
+                                    <?php esc_html_e('Show volume control', 'vttforwordpress'); ?>
+                                </label>
+                                <label style="display: block; margin-bottom: 5px;">
+                                    <input type="checkbox" name="<?php echo self::OPTION_NAME; ?>[show_speed]" value="1" <?php checked($showSpeed, '1'); ?>>
+                                    <?php esc_html_e('Show speed control', 'vttforwordpress'); ?>
+                                </label>
+                                <label style="display: block; margin-bottom: 5px;">
+                                    <input type="checkbox" name="<?php echo self::OPTION_NAME; ?>[show_download]" value="1" <?php checked($showDownload, '1'); ?>>
+                                    <?php esc_html_e('Show download button', 'vttforwordpress'); ?>
+                                </label>
+                            </fieldset>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            <label for="player_mode"><?php esc_html_e('Player Mode', 'vttforwordpress'); ?></label>
+                        </th>
+                        <td>
+                            <select name="<?php echo self::OPTION_NAME; ?>[player_mode]" id="player_mode">
+                                <option value="default" <?php selected($playerMode, 'default'); ?>><?php esc_html_e('Full Player', 'vttforwordpress'); ?></option>
+                                <option value="toggle" <?php selected($playerMode, 'toggle'); ?>><?php esc_html_e('Toggle Button', 'vttforwordpress'); ?></option>
+                            </select>
+                            <p class="description"><?php esc_html_e('Toggle mode shows a button that expands into the player when clicked.', 'vttforwordpress'); ?></p>
+                        </td>
+                    </tr>
+                    <tr class="toggle-mode-options" style="<?php echo $playerMode !== 'toggle' ? 'display: none;' : ''; ?>">
+                        <th scope="row">
+                            <label for="toggle_text"><?php esc_html_e('Toggle Button Text', 'vttforwordpress'); ?></label>
+                        </th>
+                        <td>
+                            <input type="text" name="<?php echo self::OPTION_NAME; ?>[toggle_text]" id="toggle_text" value="<?php echo esc_attr($toggleText); ?>" class="regular-text" placeholder="<?php esc_attr_e('Listen to this article', 'vttforwordpress'); ?>">
+                            <p class="description"><?php esc_html_e('Text shown on the play button.', 'vttforwordpress'); ?></p>
+                        </td>
+                    </tr>
+                    <tr class="toggle-mode-options" style="<?php echo $playerMode !== 'toggle' ? 'display: none;' : ''; ?>">
+                        <th scope="row">
+                            <label for="toggle_stop_text"><?php esc_html_e('Toggle Stop Text', 'vttforwordpress'); ?></label>
+                        </th>
+                        <td>
+                            <input type="text" name="<?php echo self::OPTION_NAME; ?>[toggle_stop_text]" id="toggle_stop_text" value="<?php echo esc_attr($toggleStopText); ?>" class="regular-text" placeholder="<?php esc_attr_e('Stop listening', 'vttforwordpress'); ?>">
+                            <p class="description"><?php esc_html_e('Text shown when audio is playing.', 'vttforwordpress'); ?></p>
+                        </td>
+                    </tr>
+                    <tr class="toggle-mode-options" style="<?php echo $playerMode !== 'toggle' ? 'display: none;' : ''; ?>">
+                        <th scope="row">
+                            <label for="toggle_variant"><?php esc_html_e('Toggle Button Style', 'vttforwordpress'); ?></label>
+                        </th>
+                        <td>
+                            <select name="<?php echo self::OPTION_NAME; ?>[toggle_variant]" id="toggle_variant">
+                                <option value="outline" <?php selected($toggleVariant, 'outline'); ?>><?php esc_html_e('Outline (subtle)', 'vttforwordpress'); ?></option>
+                                <option value="solid" <?php selected($toggleVariant, 'solid'); ?>><?php esc_html_e('Solid (bold)', 'vttforwordpress'); ?></option>
+                            </select>
+                        </td>
+                    </tr>
+                </table>
+
                 <?php submit_button(); ?>
             </form>
         </div>
@@ -293,7 +437,17 @@ class SettingsPage
             const voiceSelect = document.getElementById('voice_id');
             const modelSpinner = document.getElementById('model_spinner');
             const voiceSpinner = document.getElementById('voice_spinner');
+            const playerModeSelect = document.getElementById('player_mode');
+            const toggleModeOptions = document.querySelectorAll('.toggle-mode-options');
             const nonce = <?php echo json_encode($nonce); ?>;
+
+            // Toggle mode options visibility
+            playerModeSelect.addEventListener('change', function() {
+                const isToggle = this.value === 'toggle';
+                toggleModeOptions.forEach(row => {
+                    row.style.display = isToggle ? '' : 'none';
+                });
+            });
 
             providerSelect.addEventListener('change', async function() {
                 const providerId = this.value;

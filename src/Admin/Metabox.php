@@ -4,6 +4,7 @@ namespace VoiceThisText\VttForWordPress\Admin;
 
 use VoiceThisText\VttForWordPress\View;
 use VoiceThisText\VttForWordPress\Client\Api;
+use VoiceThisText\VttForWordPress\Helpers\ContentHasher;
 
 class Metabox
 {
@@ -74,6 +75,7 @@ class Metabox
         $generatedAt = get_post_meta($post->ID, '_vtt_audio_generated_at', true);
         $error = get_post_meta($post->ID, '_vtt_error', true);
         $baseUrl = Api::getBaseUrl();
+        $contentChanged = ContentHasher::hasChanged($post->ID);
 
         echo View::render('admin.metabox', compact(
             'post',
@@ -81,7 +83,8 @@ class Metabox
             'status',
             'generatedAt',
             'error',
-            'baseUrl'
+            'baseUrl',
+            'contentChanged'
         ));
     }
 
@@ -100,6 +103,9 @@ class Metabox
         delete_post_meta($postId, '_vtt_generation_id');
         delete_post_meta($postId, '_vtt_generation_status');
         delete_post_meta($postId, '_vtt_audio_generated_at');
+        delete_post_meta($postId, '_vtt_audio_regenerated_at');
+        delete_post_meta($postId, '_vtt_generation_started_at');
+        delete_post_meta($postId, '_vtt_content_hash');
         delete_post_meta($postId, '_vtt_error');
 
         wp_send_json_success([

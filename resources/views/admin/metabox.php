@@ -12,6 +12,7 @@ if (!defined('ABSPATH')) {
  * @var string $generatedAt
  * @var string $error
  * @var string $baseUrl
+ * @var bool $contentChanged
  */
 
 $hasAudio = !empty($generationId) && $status === 'completed';
@@ -26,6 +27,13 @@ $hasFailed = $status === 'failed';
             <span class="dashicons dashicons-yes-alt"></span>
             <?php esc_html_e('Audio ready', 'vttforwordpress'); ?>
         </div>
+
+        <?php if ($contentChanged): ?>
+            <div class="vtt-notice vtt-notice--warning">
+                <span class="dashicons dashicons-info"></span>
+                <?php esc_html_e('Content has changed since audio was generated.', 'vttforwordpress'); ?>
+            </div>
+        <?php endif; ?>
 
         <div class="vtt-player">
             <iframe

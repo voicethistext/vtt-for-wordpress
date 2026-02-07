@@ -37,6 +37,11 @@ class Api
         return $this->execute($endpoint, array_merge_recursive(['method' => 'POST'], $args));
     }
 
+    public function delete(string $endpoint, array $args = []): Response
+    {
+        return $this->execute($endpoint, array_merge_recursive(['method' => 'DELETE'], $args));
+    }
+
     public function put(string $endpoint, array $args = []): Response
     {
         return $this->execute($endpoint, array_merge_recursive(['method' => 'PUT'], $args));
