@@ -36,13 +36,8 @@ $hasFailed = $status === 'failed';
         <?php endif; ?>
 
         <div class="vtt-player">
-            <iframe
-                src="<?php echo esc_url($baseUrl . '/embed/' . $generationId); ?>"
-                width="100%"
-                height="80"
-                frameborder="0"
-                allow="autoplay"
-            ></iframe>
+            <div data-variant="compact" data-show-download="true" data-show-speed="true" data-voicethistext="<?php echo esc_attr($generationId); ?>"></div>
+            <script src="<?php echo esc_url($baseUrl . '/js/embed.min.js'); ?>" defer></script>
         </div>
 
         <?php if ($generatedAt): ?>
