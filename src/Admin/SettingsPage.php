@@ -14,7 +14,6 @@ class SettingsPage
     {
         add_action('admin_menu', [$this, 'addMenuPage']);
         add_action('admin_init', [$this, 'registerSettings']);
-        add_action('admin_init', [$this, 'maybeMigrate']);
         add_action('update_option_' . self::OPTION_NAME, [$this, 'onOptionUpdate'], 10, 2);
 
         new AjaxHandler();
@@ -47,11 +46,6 @@ class SettingsPage
     public function sanitize(array $input): array
     {
         $sanitized = get_option(self::OPTION_NAME, []);
-
-        // Keep migration flag
-        if (isset($sanitized['_migrated'])) {
-            $input['_migrated'] = true;
-        }
 
         // Text fields
         $textFields = ['api_key', 'content_selector', 'player_color', 'toggle_text', 'toggle_stop_text'];
@@ -99,57 +93,6 @@ class SettingsPage
         // API key was removed
         if ($oldApiKey && !$newApiKey) {
             WebhookController::unregister();
-        }
-    }
-
-    public function maybeMigrate(): void
-    {
-        $options = get_option(self::OPTION_NAME, []);
-
-        // Migration from old nested structure (pre-0.1.1)
-        if (!isset($options['_migrated']) && (isset($options['api']) || isset($options['player']))) {
-            $migrated = ['_migrated' => true];
-
-            // Map old nested paths to new flat keys
-            $migrations = [
-                'api_key' => ['api', 'api_key'],
-                'append_to_post' => ['player', 'post', 'append_to_post'],
-                'provider_id' => ['player', 'audio_generation', 'provider_id'],
-                'voice_id' => ['player', 'audio_generation', 'voice_id'],
-                'model_id' => ['player', 'audio_generation', 'model_id'],
-                'generate_transcript' => ['player', 'audio_generation', 'generate_transcript'],
-                'enable_transcript_sync' => ['player', 'transcript', 'enable_transcript_sync'],
-                'content_selector' => ['player', 'transcript', 'target_selector'],
-            ];
-
-            foreach ($migrations as $newKey => $oldPath) {
-                $value = $options;
-                foreach ($oldPath as $segment) {
-                    $value = $value[$segment] ?? null;
-                    if ($value === null) {
-                        break;
-                    }
-                }
-                if ($value !== null) {
-                    $migrated[$newKey] = $value;
-                }
-            }
-
-            $options = $migrated;
-        }
-
-        // Migration to 0.2.0 - add defaults for new player settings
-        if (!isset($options['_migrated_020'])) {
-            $options['_migrated_020'] = true;
-            $options['show_volume'] = $options['show_volume'] ?? '1';
-            $options['show_speed'] = $options['show_speed'] ?? '1';
-            $options['player_variant'] = $options['player_variant'] ?? 'default';
-            $options['player_theme'] = $options['player_theme'] ?? 'auto';
-            $options['player_mode'] = $options['player_mode'] ?? 'default';
-            $options['toggle_variant'] = $options['toggle_variant'] ?? 'outline';
-            $options['player_transcript'] = $options['player_transcript'] ?? 'false';
-
-            update_option(self::OPTION_NAME, $options);
         }
     }
 
