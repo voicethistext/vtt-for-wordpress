@@ -5,6 +5,10 @@ namespace VoiceThisText\VttForWordPress\Admin;
 use VoiceThisText\VttForWordPress\Api\WebhookController;
 use VoiceThisText\VttForWordPress\Client\Api;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 class SettingsPage
 {
     public const OPTION_NAME = 'vtt_for_wordpress';
@@ -28,8 +32,8 @@ class SettingsPage
     public function addMenuPage(): void
     {
         add_options_page(
-            __('VoiceThisText', 'vttforwordpress'),
-            __('VoiceThisText', 'vttforwordpress'),
+            __('VoiceThisText', 'vtt-for-wordpress'),
+            __('VoiceThisText', 'vtt-for-wordpress'),
             'manage_options',
             self::PAGE_SLUG,
             [$this, 'renderPage']
@@ -147,12 +151,17 @@ class SettingsPage
                 <?php if (empty($apiKey)): ?>
                 <div class="notice notice-info inline" style="margin: 15px 0;">
                     <p>
-                        <?php printf(
-                            __('Don\'t have an API key yet? <a href="%s" target="_blank">Create a free VoiceThisText account</a> to get started.', 'vttforwordpress'),
-                            'https://voicethistext.com/register'
-                        ); ?>
+                        <?php
+                        /* translators: %s: registration URL */
+                        $registerMessage = sprintf(
+                            __('Don\'t have an API key yet? <a href="%s" target="_blank">Create a free VoiceThisText account</a> to get started.', 'vtt-for-wordpress'),
+                            esc_url('https://voicethistext.com/register')
+                        );
+
+                        echo wp_kses_post($registerMessage);
+                        ?>
                     </p>
-                    <p><?php esc_html_e('Enter and save your API key to unlock all plugin settings.', 'vttforwordpress'); ?></p>
+                    <p><?php esc_html_e('Enter and save your API key to unlock all plugin settings.', 'vtt-for-wordpress'); ?></p>
                 </div>
                 <?php endif; ?>
 
@@ -162,105 +171,105 @@ class SettingsPage
                 </div>
                 <?php endif; ?>
 
-                <h2><?php esc_html_e('API', 'vttforwordpress'); ?></h2>
+                <h2><?php esc_html_e('API', 'vtt-for-wordpress'); ?></h2>
                 <table class="form-table">
                     <tr>
                         <th scope="row">
-                            <label for="api_key"><?php esc_html_e('API Key', 'vttforwordpress'); ?></label>
+                            <label for="api_key"><?php esc_html_e('API Key', 'vtt-for-wordpress'); ?></label>
                         </th>
                         <td>
-                            <input type="password" name="<?php echo self::OPTION_NAME; ?>[api_key]" id="api_key" value="<?php echo esc_attr($apiKey); ?>" class="regular-text">
-                            <p class="description"><?php esc_html_e('You will find your API key in your VoiceThisText account.', 'vttforwordpress'); ?></p>
+                            <input type="password" name="<?php echo esc_attr(self::OPTION_NAME); ?>[api_key]" id="api_key" value="<?php echo esc_attr($apiKey); ?>" class="regular-text">
+                            <p class="description"><?php esc_html_e('You will find your API key in your VoiceThisText account.', 'vtt-for-wordpress'); ?></p>
                         </td>
                     </tr>
                 </table>
 
                 <?php if (!empty($apiKey)): ?>
-                <input type="hidden" name="<?php echo self::OPTION_NAME; ?>[_vtt_advanced_settings_submitted]" value="1">
+                <input type="hidden" name="<?php echo esc_attr(self::OPTION_NAME); ?>[_vtt_advanced_settings_submitted]" value="1">
 
-                <h2><?php esc_html_e('Audio Generation', 'vttforwordpress'); ?></h2>
+                <h2><?php esc_html_e('Audio Generation', 'vtt-for-wordpress'); ?></h2>
                 <table class="form-table">
                     <tr>
                         <th scope="row">
-                            <label for="provider_id"><?php esc_html_e('Provider', 'vttforwordpress'); ?></label>
+                            <label for="provider_id"><?php esc_html_e('Provider', 'vtt-for-wordpress'); ?></label>
                         </th>
                         <td>
-                            <select name="<?php echo self::OPTION_NAME; ?>[provider_id]" id="provider_id">
-                                <option value=""><?php esc_html_e('Select a provider', 'vttforwordpress'); ?></option>
+                            <select name="<?php echo esc_attr(self::OPTION_NAME); ?>[provider_id]" id="provider_id">
+                                <option value=""><?php esc_html_e('Select a provider', 'vtt-for-wordpress'); ?></option>
                                 <?php foreach ($providers as $id => $label): ?>
                                     <option value="<?php echo esc_attr($id); ?>" <?php selected($providerId, $id); ?>><?php echo esc_html($label); ?></option>
                                 <?php endforeach; ?>
                             </select>
-                            <p class="description"><?php esc_html_e('Select the TTS provider to use for audio generation.', 'vttforwordpress'); ?></p>
+                            <p class="description"><?php esc_html_e('Select the TTS provider to use for audio generation.', 'vtt-for-wordpress'); ?></p>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row">
-                            <label for="model_id"><?php esc_html_e('Model', 'vttforwordpress'); ?></label>
+                            <label for="model_id"><?php esc_html_e('Model', 'vtt-for-wordpress'); ?></label>
                         </th>
                         <td>
-                            <select name="<?php echo self::OPTION_NAME; ?>[model_id]" id="model_id">
-                                <option value=""><?php esc_html_e('Use provider default', 'vttforwordpress'); ?></option>
+                            <select name="<?php echo esc_attr(self::OPTION_NAME); ?>[model_id]" id="model_id">
+                                <option value=""><?php esc_html_e('Use provider default', 'vtt-for-wordpress'); ?></option>
                                 <?php foreach ($models as $model): ?>
                                     <option value="<?php echo esc_attr($model['id']); ?>" <?php selected($modelId, $model['id']); ?>><?php echo esc_html($model['label']); ?></option>
                                 <?php endforeach; ?>
                             </select>
                             <span id="model_spinner" class="spinner" style="float: none; margin: 0 0 0 5px;"></span>
-                            <p class="description"><?php esc_html_e('Optionally override the default model for the selected provider.', 'vttforwordpress'); ?></p>
+                            <p class="description"><?php esc_html_e('Optionally override the default model for the selected provider.', 'vtt-for-wordpress'); ?></p>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row">
-                            <label for="voice_id"><?php esc_html_e('Voice', 'vttforwordpress'); ?></label>
+                            <label for="voice_id"><?php esc_html_e('Voice', 'vtt-for-wordpress'); ?></label>
                         </th>
                         <td>
-                            <select name="<?php echo self::OPTION_NAME; ?>[voice_id]" id="voice_id">
-                                <option value=""><?php esc_html_e('Select a voice', 'vttforwordpress'); ?></option>
+                            <select name="<?php echo esc_attr(self::OPTION_NAME); ?>[voice_id]" id="voice_id">
+                                <option value=""><?php esc_html_e('Select a voice', 'vtt-for-wordpress'); ?></option>
                                 <?php foreach ($voices as $voice): ?>
                                     <option value="<?php echo esc_attr($voice['id']); ?>" <?php selected($voiceId, $voice['id']); ?>><?php echo esc_html($voice['label']); ?></option>
                                 <?php endforeach; ?>
                             </select>
                             <span id="voice_spinner" class="spinner" style="float: none; margin: 0 0 0 5px;"></span>
-                            <p class="description"><?php esc_html_e('Voice used to voice the content.', 'vttforwordpress'); ?></p>
+                            <p class="description"><?php esc_html_e('Voice used to voice the content.', 'vtt-for-wordpress'); ?></p>
                         </td>
                     </tr>
                 </table>
 
-                <h2><?php esc_html_e('Transcript', 'vttforwordpress'); ?></h2>
+                <h2><?php esc_html_e('Transcript', 'vtt-for-wordpress'); ?></h2>
                 <table class="form-table">
                     <tr>
-                        <th scope="row"><?php esc_html_e('Generate Transcript', 'vttforwordpress'); ?></th>
+                        <th scope="row"><?php esc_html_e('Generate Transcript', 'vtt-for-wordpress'); ?></th>
                         <td>
                             <label>
-                                <input type="checkbox" name="<?php echo self::OPTION_NAME; ?>[generate_transcript]" value="1" <?php checked($generateTranscript, '1'); ?>>
-                                <?php esc_html_e('Generate a synchronized transcript for the audio.', 'vttforwordpress'); ?>
+                                <input type="checkbox" name="<?php echo esc_attr(self::OPTION_NAME); ?>[generate_transcript]" value="1" <?php checked($generateTranscript, '1'); ?>>
+                                <?php esc_html_e('Generate a synchronized transcript for the audio.', 'vtt-for-wordpress'); ?>
                             </label>
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row"><?php esc_html_e('Enable Transcript Sync', 'vttforwordpress'); ?></th>
+                        <th scope="row"><?php esc_html_e('Enable Transcript Sync', 'vtt-for-wordpress'); ?></th>
                         <td>
                             <label>
-                                <input type="checkbox" name="<?php echo self::OPTION_NAME; ?>[enable_transcript_sync]" value="1" <?php checked($enableTranscriptSync, '1'); ?>>
-                                <?php esc_html_e('Enable synchronized transcript highlighting on the post content.', 'vttforwordpress'); ?>
+                                <input type="checkbox" name="<?php echo esc_attr(self::OPTION_NAME); ?>[enable_transcript_sync]" value="1" <?php checked($enableTranscriptSync, '1'); ?>>
+                                <?php esc_html_e('Enable synchronized transcript highlighting on the post content.', 'vtt-for-wordpress'); ?>
                             </label>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row">
-                            <label for="content_selector"><?php esc_html_e('Content Selector', 'vttforwordpress'); ?></label>
+                            <label for="content_selector"><?php esc_html_e('Content Selector', 'vtt-for-wordpress'); ?></label>
                         </th>
                         <td>
-                            <input type="text" name="<?php echo self::OPTION_NAME; ?>[content_selector]" id="content_selector" value="<?php echo esc_attr($contentSelector); ?>" class="regular-text">
-                            <p class="description"><?php esc_html_e('CSS selector for the content to sync with transcript (e.g., .entry-content).', 'vttforwordpress'); ?></p>
+                            <input type="text" name="<?php echo esc_attr(self::OPTION_NAME); ?>[content_selector]" id="content_selector" value="<?php echo esc_attr($contentSelector); ?>" class="regular-text">
+                            <p class="description"><?php esc_html_e('CSS selector for the content to sync with transcript (e.g., .entry-content).', 'vtt-for-wordpress'); ?></p>
                         </td>
                     </tr>
                 </table>
 
-                <h2><?php esc_html_e('Display', 'vttforwordpress'); ?></h2>
+                <h2><?php esc_html_e('Display', 'vtt-for-wordpress'); ?></h2>
                 <table class="form-table">
                     <tr>
-                        <th scope="row"><?php esc_html_e('Post Types', 'vttforwordpress'); ?></th>
+                        <th scope="row"><?php esc_html_e('Post Types', 'vtt-for-wordpress'); ?></th>
                         <td>
                             <fieldset>
                                 <?php
@@ -269,134 +278,134 @@ class SettingsPage
                                     if ($postType->name === 'attachment') continue;
                                 ?>
                                     <label style="display: block; margin-bottom: 5px;">
-                                        <input type="checkbox" name="<?php echo self::OPTION_NAME; ?>[post_types][]" value="<?php echo esc_attr($postType->name); ?>" <?php checked(in_array($postType->name, (array)$postTypes)); ?>>
+                                        <input type="checkbox" name="<?php echo esc_attr(self::OPTION_NAME); ?>[post_types][]" value="<?php echo esc_attr($postType->name); ?>" <?php checked(in_array($postType->name, (array)$postTypes)); ?>>
                                         <?php echo esc_html($postType->labels->singular_name); ?>
                                     </label>
                                 <?php endforeach; ?>
                             </fieldset>
-                            <p class="description"><?php esc_html_e('Select which post types should have the VoiceThisText metabox.', 'vttforwordpress'); ?></p>
+                            <p class="description"><?php esc_html_e('Select which post types should have the VoiceThisText metabox.', 'vtt-for-wordpress'); ?></p>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row">
-                            <label for="append_to_post"><?php esc_html_e('Player Position', 'vttforwordpress'); ?></label>
+                            <label for="append_to_post"><?php esc_html_e('Player Position', 'vtt-for-wordpress'); ?></label>
                         </th>
                         <td>
-                            <select name="<?php echo self::OPTION_NAME; ?>[append_to_post]" id="append_to_post">
-                                <option value="" <?php selected($appendToPost, ''); ?>><?php esc_html_e('Disabled', 'vttforwordpress'); ?></option>
-                                <option value="top" <?php selected($appendToPost, 'top'); ?>><?php esc_html_e('Top', 'vttforwordpress'); ?></option>
-                                <option value="bottom" <?php selected($appendToPost, 'bottom'); ?>><?php esc_html_e('Bottom', 'vttforwordpress'); ?></option>
+                            <select name="<?php echo esc_attr(self::OPTION_NAME); ?>[append_to_post]" id="append_to_post">
+                                <option value="" <?php selected($appendToPost, ''); ?>><?php esc_html_e('Disabled', 'vtt-for-wordpress'); ?></option>
+                                <option value="top" <?php selected($appendToPost, 'top'); ?>><?php esc_html_e('Top', 'vtt-for-wordpress'); ?></option>
+                                <option value="bottom" <?php selected($appendToPost, 'bottom'); ?>><?php esc_html_e('Bottom', 'vtt-for-wordpress'); ?></option>
                             </select>
-                            <p class="description"><?php esc_html_e('Automatically insert the audio player at the top or bottom of your post.', 'vttforwordpress'); ?></p>
+                            <p class="description"><?php esc_html_e('Automatically insert the audio player at the top or bottom of your post.', 'vtt-for-wordpress'); ?></p>
                         </td>
                     </tr>
                 </table>
 
-                <h2><?php esc_html_e('Player Settings', 'vttforwordpress'); ?></h2>
+                <h2><?php esc_html_e('Player Settings', 'vtt-for-wordpress'); ?></h2>
                 <table class="form-table">
                     <tr>
                         <th scope="row">
-                            <label for="player_variant"><?php esc_html_e('Player Variant', 'vttforwordpress'); ?></label>
+                            <label for="player_variant"><?php esc_html_e('Player Variant', 'vtt-for-wordpress'); ?></label>
                         </th>
                         <td>
-                            <select name="<?php echo self::OPTION_NAME; ?>[player_variant]" id="player_variant">
-                                <option value="default" <?php selected($playerVariant, 'default'); ?>><?php esc_html_e('Default', 'vttforwordpress'); ?></option>
-                                <option value="compact" <?php selected($playerVariant, 'compact'); ?>><?php esc_html_e('Compact', 'vttforwordpress'); ?></option>
+                            <select name="<?php echo esc_attr(self::OPTION_NAME); ?>[player_variant]" id="player_variant">
+                                <option value="default" <?php selected($playerVariant, 'default'); ?>><?php esc_html_e('Default', 'vtt-for-wordpress'); ?></option>
+                                <option value="compact" <?php selected($playerVariant, 'compact'); ?>><?php esc_html_e('Compact', 'vtt-for-wordpress'); ?></option>
                             </select>
-                            <p class="description"><?php esc_html_e('Choose between a full-size or compact player.', 'vttforwordpress'); ?></p>
+                            <p class="description"><?php esc_html_e('Choose between a full-size or compact player.', 'vtt-for-wordpress'); ?></p>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row">
-                            <label for="player_theme"><?php esc_html_e('Theme', 'vttforwordpress'); ?></label>
+                            <label for="player_theme"><?php esc_html_e('Theme', 'vtt-for-wordpress'); ?></label>
                         </th>
                         <td>
-                            <select name="<?php echo self::OPTION_NAME; ?>[player_theme]" id="player_theme">
-                                <option value="auto" <?php selected($playerTheme, 'auto'); ?>><?php esc_html_e('Auto (system preference)', 'vttforwordpress'); ?></option>
-                                <option value="light" <?php selected($playerTheme, 'light'); ?>><?php esc_html_e('Light', 'vttforwordpress'); ?></option>
-                                <option value="dark" <?php selected($playerTheme, 'dark'); ?>><?php esc_html_e('Dark', 'vttforwordpress'); ?></option>
+                            <select name="<?php echo esc_attr(self::OPTION_NAME); ?>[player_theme]" id="player_theme">
+                                <option value="auto" <?php selected($playerTheme, 'auto'); ?>><?php esc_html_e('Auto (system preference)', 'vtt-for-wordpress'); ?></option>
+                                <option value="light" <?php selected($playerTheme, 'light'); ?>><?php esc_html_e('Light', 'vtt-for-wordpress'); ?></option>
+                                <option value="dark" <?php selected($playerTheme, 'dark'); ?>><?php esc_html_e('Dark', 'vtt-for-wordpress'); ?></option>
                             </select>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row">
-                            <label for="player_color"><?php esc_html_e('Accent Color', 'vttforwordpress'); ?></label>
+                            <label for="player_color"><?php esc_html_e('Accent Color', 'vtt-for-wordpress'); ?></label>
                         </th>
                         <td>
-                            <input type="text" name="<?php echo self::OPTION_NAME; ?>[player_color]" id="player_color" value="<?php echo esc_attr($playerColor); ?>" class="regular-text" placeholder="#18181b">
-                            <p class="description"><?php esc_html_e('Hex color for the player accent (e.g., #8b5cf6). Leave empty for default.', 'vttforwordpress'); ?></p>
+                            <input type="text" name="<?php echo esc_attr(self::OPTION_NAME); ?>[player_color]" id="player_color" value="<?php echo esc_attr($playerColor); ?>" class="regular-text" placeholder="#18181b">
+                            <p class="description"><?php esc_html_e('Hex color for the player accent (e.g., #8b5cf6). Leave empty for default.', 'vtt-for-wordpress'); ?></p>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row">
-                            <label for="player_transcript"><?php esc_html_e('Transcript Display', 'vttforwordpress'); ?></label>
+                            <label for="player_transcript"><?php esc_html_e('Transcript Display', 'vtt-for-wordpress'); ?></label>
                         </th>
                         <td>
-                            <select name="<?php echo self::OPTION_NAME; ?>[player_transcript]" id="player_transcript">
-                                <option value="false" <?php selected($playerTranscript, 'false'); ?>><?php esc_html_e('Hidden', 'vttforwordpress'); ?></option>
-                                <option value="true" <?php selected($playerTranscript, 'true'); ?>><?php esc_html_e('Toggleable', 'vttforwordpress'); ?></option>
-                                <option value="below" <?php selected($playerTranscript, 'below'); ?>><?php esc_html_e('Always visible below player', 'vttforwordpress'); ?></option>
+                            <select name="<?php echo esc_attr(self::OPTION_NAME); ?>[player_transcript]" id="player_transcript">
+                                <option value="false" <?php selected($playerTranscript, 'false'); ?>><?php esc_html_e('Hidden', 'vtt-for-wordpress'); ?></option>
+                                <option value="true" <?php selected($playerTranscript, 'true'); ?>><?php esc_html_e('Toggleable', 'vtt-for-wordpress'); ?></option>
+                                <option value="below" <?php selected($playerTranscript, 'below'); ?>><?php esc_html_e('Always visible below player', 'vtt-for-wordpress'); ?></option>
                             </select>
-                            <p class="description"><?php esc_html_e('How to display the transcript in the player.', 'vttforwordpress'); ?></p>
+                            <p class="description"><?php esc_html_e('How to display the transcript in the player.', 'vtt-for-wordpress'); ?></p>
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row"><?php esc_html_e('Player Controls', 'vttforwordpress'); ?></th>
+                        <th scope="row"><?php esc_html_e('Player Controls', 'vtt-for-wordpress'); ?></th>
                         <td>
                             <fieldset>
                                 <label style="display: block; margin-bottom: 5px;">
-                                    <input type="checkbox" name="<?php echo self::OPTION_NAME; ?>[show_volume]" value="1" <?php checked($showVolume, '1'); ?>>
-                                    <?php esc_html_e('Show volume control', 'vttforwordpress'); ?>
+                                    <input type="checkbox" name="<?php echo esc_attr(self::OPTION_NAME); ?>[show_volume]" value="1" <?php checked($showVolume, '1'); ?>>
+                                    <?php esc_html_e('Show volume control', 'vtt-for-wordpress'); ?>
                                 </label>
                                 <label style="display: block; margin-bottom: 5px;">
-                                    <input type="checkbox" name="<?php echo self::OPTION_NAME; ?>[show_speed]" value="1" <?php checked($showSpeed, '1'); ?>>
-                                    <?php esc_html_e('Show speed control', 'vttforwordpress'); ?>
+                                    <input type="checkbox" name="<?php echo esc_attr(self::OPTION_NAME); ?>[show_speed]" value="1" <?php checked($showSpeed, '1'); ?>>
+                                    <?php esc_html_e('Show speed control', 'vtt-for-wordpress'); ?>
                                 </label>
                                 <label style="display: block; margin-bottom: 5px;">
-                                    <input type="checkbox" name="<?php echo self::OPTION_NAME; ?>[show_download]" value="1" <?php checked($showDownload, '1'); ?>>
-                                    <?php esc_html_e('Show download button', 'vttforwordpress'); ?>
+                                    <input type="checkbox" name="<?php echo esc_attr(self::OPTION_NAME); ?>[show_download]" value="1" <?php checked($showDownload, '1'); ?>>
+                                    <?php esc_html_e('Show download button', 'vtt-for-wordpress'); ?>
                                 </label>
                             </fieldset>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row">
-                            <label for="player_mode"><?php esc_html_e('Player Mode', 'vttforwordpress'); ?></label>
+                            <label for="player_mode"><?php esc_html_e('Player Mode', 'vtt-for-wordpress'); ?></label>
                         </th>
                         <td>
-                            <select name="<?php echo self::OPTION_NAME; ?>[player_mode]" id="player_mode">
-                                <option value="default" <?php selected($playerMode, 'default'); ?>><?php esc_html_e('Full Player', 'vttforwordpress'); ?></option>
-                                <option value="toggle" <?php selected($playerMode, 'toggle'); ?>><?php esc_html_e('Toggle Button', 'vttforwordpress'); ?></option>
+                            <select name="<?php echo esc_attr(self::OPTION_NAME); ?>[player_mode]" id="player_mode">
+                                <option value="default" <?php selected($playerMode, 'default'); ?>><?php esc_html_e('Full Player', 'vtt-for-wordpress'); ?></option>
+                                <option value="toggle" <?php selected($playerMode, 'toggle'); ?>><?php esc_html_e('Toggle Button', 'vtt-for-wordpress'); ?></option>
                             </select>
-                            <p class="description"><?php esc_html_e('Toggle mode shows a button that expands into the player when clicked.', 'vttforwordpress'); ?></p>
+                            <p class="description"><?php esc_html_e('Toggle mode shows a button that expands into the player when clicked.', 'vtt-for-wordpress'); ?></p>
                         </td>
                     </tr>
                     <tr class="toggle-mode-options" style="<?php echo $playerMode !== 'toggle' ? 'display: none;' : ''; ?>">
                         <th scope="row">
-                            <label for="toggle_text"><?php esc_html_e('Toggle Button Text', 'vttforwordpress'); ?></label>
+                            <label for="toggle_text"><?php esc_html_e('Toggle Button Text', 'vtt-for-wordpress'); ?></label>
                         </th>
                         <td>
-                            <input type="text" name="<?php echo self::OPTION_NAME; ?>[toggle_text]" id="toggle_text" value="<?php echo esc_attr($toggleText); ?>" class="regular-text" placeholder="<?php esc_attr_e('Listen to this article', 'vttforwordpress'); ?>">
-                            <p class="description"><?php esc_html_e('Text shown on the play button.', 'vttforwordpress'); ?></p>
+                            <input type="text" name="<?php echo esc_attr(self::OPTION_NAME); ?>[toggle_text]" id="toggle_text" value="<?php echo esc_attr($toggleText); ?>" class="regular-text" placeholder="<?php esc_attr_e('Listen to this article', 'vtt-for-wordpress'); ?>">
+                            <p class="description"><?php esc_html_e('Text shown on the play button.', 'vtt-for-wordpress'); ?></p>
                         </td>
                     </tr>
                     <tr class="toggle-mode-options" style="<?php echo $playerMode !== 'toggle' ? 'display: none;' : ''; ?>">
                         <th scope="row">
-                            <label for="toggle_stop_text"><?php esc_html_e('Toggle Stop Text', 'vttforwordpress'); ?></label>
+                            <label for="toggle_stop_text"><?php esc_html_e('Toggle Stop Text', 'vtt-for-wordpress'); ?></label>
                         </th>
                         <td>
-                            <input type="text" name="<?php echo self::OPTION_NAME; ?>[toggle_stop_text]" id="toggle_stop_text" value="<?php echo esc_attr($toggleStopText); ?>" class="regular-text" placeholder="<?php esc_attr_e('Stop listening', 'vttforwordpress'); ?>">
-                            <p class="description"><?php esc_html_e('Text shown when audio is playing.', 'vttforwordpress'); ?></p>
+                            <input type="text" name="<?php echo esc_attr(self::OPTION_NAME); ?>[toggle_stop_text]" id="toggle_stop_text" value="<?php echo esc_attr($toggleStopText); ?>" class="regular-text" placeholder="<?php esc_attr_e('Stop listening', 'vtt-for-wordpress'); ?>">
+                            <p class="description"><?php esc_html_e('Text shown when audio is playing.', 'vtt-for-wordpress'); ?></p>
                         </td>
                     </tr>
                     <tr class="toggle-mode-options" style="<?php echo $playerMode !== 'toggle' ? 'display: none;' : ''; ?>">
                         <th scope="row">
-                            <label for="toggle_variant"><?php esc_html_e('Toggle Button Style', 'vttforwordpress'); ?></label>
+                            <label for="toggle_variant"><?php esc_html_e('Toggle Button Style', 'vtt-for-wordpress'); ?></label>
                         </th>
                         <td>
-                            <select name="<?php echo self::OPTION_NAME; ?>[toggle_variant]" id="toggle_variant">
-                                <option value="outline" <?php selected($toggleVariant, 'outline'); ?>><?php esc_html_e('Outline (subtle)', 'vttforwordpress'); ?></option>
-                                <option value="solid" <?php selected($toggleVariant, 'solid'); ?>><?php esc_html_e('Solid (bold)', 'vttforwordpress'); ?></option>
+                            <select name="<?php echo esc_attr(self::OPTION_NAME); ?>[toggle_variant]" id="toggle_variant">
+                                <option value="outline" <?php selected($toggleVariant, 'outline'); ?>><?php esc_html_e('Outline (subtle)', 'vtt-for-wordpress'); ?></option>
+                                <option value="solid" <?php selected($toggleVariant, 'solid'); ?>><?php esc_html_e('Solid (bold)', 'vtt-for-wordpress'); ?></option>
                             </select>
                         </td>
                     </tr>
@@ -436,8 +445,8 @@ class SettingsPage
                 const providerId = this.value;
 
                 // Reset selects
-                modelSelect.innerHTML = '<option value=""><?php echo esc_js(__('Use provider default', 'vttforwordpress')); ?></option>';
-                voiceSelect.innerHTML = '<option value=""><?php echo esc_js(__('Select a voice', 'vttforwordpress')); ?></option>';
+                modelSelect.innerHTML = '<option value=""><?php echo esc_js(__('Use provider default', 'vtt-for-wordpress')); ?></option>';
+                voiceSelect.innerHTML = '<option value=""><?php echo esc_js(__('Select a voice', 'vtt-for-wordpress')); ?></option>';
 
                 if (!providerId) {
                     modelSelect.disabled = true;
@@ -520,17 +529,17 @@ class SettingsPage
         if ($response->isError()) {
             return [
                 'providers' => [],
-                'error' => $response->getErrorMessage() ?: __('Unable to validate API key. Please try again.', 'vttforwordpress'),
+                'error' => $response->getErrorMessage() ?: __('Unable to validate API key. Please try again.', 'vtt-for-wordpress'),
             ];
         }
 
         if ($response->status() !== 200) {
             $status = $response->status();
             if ($status === 401 || $status === 403) {
-                $message = __('Invalid API key. Please check your API key and save again.', 'vttforwordpress');
+                $message = __('Invalid API key. Please check your API key and save again.', 'vtt-for-wordpress');
             } else {
                 $message = sprintf(
-                    __('Unable to load providers (HTTP %d). Please verify your API key.', 'vttforwordpress'),
+                    __('Unable to load providers (HTTP %d). Please verify your API key.', 'vtt-for-wordpress'),
                     $status
                 );
             }

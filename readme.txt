@@ -3,8 +3,8 @@ Author URI: https://vanrossum.dev
 Plugin URI: https://vanrossum.dev
 Contributors: jeffreyvr
 Requires at least: 6.0
-Tested up to: 6.7
-Stable Tag: 0.2.2
+Tested up to: 6.9
+Stable Tag: 0.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,11 @@ Yes, you can enable transcript synchronization in the plugin settings. This will
 Simply click the "Regenerate" button in the VoiceThisText metabox when editing your post.
 
 == Changelog ==
+
+= 0.3.3 =
+* Standardize text domain to vtt-for-wordpress
+* Improve release packaging excludes
+* Improve generation error handling and polling stop behavior
 
 = 0.2.2 =
 * Remove settings migration logic

@@ -72,7 +72,7 @@
                 <div class="vtt-progress-bar">
                     <div class="vtt-progress-bar-inner"></div>
                 </div>
-                <p class="description">${wp.i18n?.__('This may take a minute. You can continue editing.', 'vttforwordpress') || 'This may take a minute. You can continue editing.'}</p>
+                <p class="description">${wp.i18n?.__('This may take a minute. You can continue editing.', 'vtt-for-wordpress') || 'This may take a minute. You can continue editing.'}</p>
             </div>
         `;
 
@@ -165,14 +165,14 @@
         metabox.innerHTML = `
             <div class="vtt-status vtt-status--failed">
                 <span class="dashicons dashicons-warning"></span>
-                ${wp.i18n?.__('Error', 'vttforwordpress') || 'Error'}
+                ${wp.i18n?.__('Error', 'vtt-for-wordpress') || 'Error'}
             </div>
             <div class="notice notice-error inline">
                 <p>${escapeHtml(message)}</p>
             </div>
             <div class="vtt-actions">
                 <button type="button" class="button button-primary vtt-btn-generate">
-                    ${wp.i18n?.__('Try Again', 'vttforwordpress') || 'Try Again'}
+                    ${wp.i18n?.__('Try Again', 'vtt-for-wordpress') || 'Try Again'}
                 </button>
             </div>
         `;

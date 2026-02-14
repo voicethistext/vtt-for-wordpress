@@ -34,9 +34,9 @@ class Metabox
             'nonce' => wp_create_nonce('vtt_generate_audio'),
             'postId' => get_the_ID(),
             'i18n' => [
-                'generating' => __('Generating audio...', 'vttforwordpress'),
-                'confirmDelete' => __('Are you sure you want to delete the audio?', 'vttforwordpress'),
-                'error' => __('An error occurred', 'vttforwordpress'),
+                'generating' => __('Generating audio...', 'vtt-for-wordpress'),
+                'confirmDelete' => __('Are you sure you want to delete the audio?', 'vtt-for-wordpress'),
+                'error' => __('An error occurred', 'vtt-for-wordpress'),
             ]
         ]);
 
@@ -59,7 +59,7 @@ class Metabox
         foreach ((array)$postTypes as $postType) {
             add_meta_box(
                 'vtt-audio-generation',
-                __('VoiceThisText', 'vttforwordpress'),
+                __('VoiceThisText', 'vtt-for-wordpress'),
                 [$this, 'render'],
                 $postType,
                 'side',
@@ -84,6 +84,7 @@ class Metabox
             $error = get_post_meta($post->ID, '_vtt_error', true);
         }
 
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Internal view renderer returns trusted plugin template HTML.
         echo View::render('admin.metabox', compact(
             'post',
             'generationId',
@@ -126,7 +127,7 @@ class Metabox
             update_post_meta($postId, '_vtt_audio_generated_at', $completedAt);
             delete_post_meta($postId, '_vtt_error');
         } elseif ($apiStatus === 'failed') {
-            $error = $data['data']['error'] ?? __('Generation failed', 'vttforwordpress');
+            $error = $data['data']['error'] ?? __('Generation failed', 'vtt-for-wordpress');
             update_post_meta($postId, '_vtt_error', $error);
         }
 
@@ -136,13 +137,13 @@ class Metabox
     public function deleteAudio(): void
     {
         if (!check_ajax_referer('vtt_generate_audio', 'nonce', false)) {
-            wp_send_json_error(['message' => __('Invalid security token', 'vttforwordpress')]);
+            wp_send_json_error(['message' => __('Invalid security token', 'vtt-for-wordpress')]);
         }
 
         $postId = isset($_POST['postId']) ? absint($_POST['postId']) : 0;
 
         if (!$postId || !current_user_can('edit_post', $postId)) {
-            wp_send_json_error(['message' => __('Permission denied', 'vttforwordpress')]);
+            wp_send_json_error(['message' => __('Permission denied', 'vtt-for-wordpress')]);
         }
 
         delete_post_meta($postId, '_vtt_generation_id');
@@ -154,7 +155,7 @@ class Metabox
         delete_post_meta($postId, '_vtt_error');
 
         wp_send_json_success([
-            'message' => __('Audio deleted successfully', 'vttforwordpress'),
+            'message' => __('Audio deleted successfully', 'vtt-for-wordpress'),
         ]);
     }
 }

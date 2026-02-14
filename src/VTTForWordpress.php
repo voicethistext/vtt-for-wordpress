@@ -48,7 +48,7 @@ class VTTForWordpress
     public function loadTextdomain(): void
     {
         load_plugin_textdomain(
-            'vttforwordpress',
+            'vtt-for-wordpress',
             false,
             dirname(plugin_basename(VTTFORWORDPRESS_PLUGIN_FILE)).'/languages/'
         );

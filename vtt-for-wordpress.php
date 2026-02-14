@@ -10,7 +10,7 @@
  * Requires PHP:        8.0
  * Author:              Jeffrey van Rossum
  * Author URI:          https://vanrossum.dev
- * Text Domain:         vttforwordpress
+ * Text Domain:         vtt-for-wordpress
  * Domain Path:         /languages
  * License:             GPLv2 or later
  * License URI:         https://www.gnu.org/licenses/gpl-2.0.html
