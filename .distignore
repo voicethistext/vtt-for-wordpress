@@ -2,5 +2,8 @@
 .git
 .gitignore
 .github
+.wordpress-org
 composer.json
 composer.lock
+CHANGELOG.md
+DOCUMENTATION.md
