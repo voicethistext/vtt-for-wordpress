@@ -27,12 +27,13 @@ jobs:
           composer install --no-dev -o -q
       - name: Zip Folder
         run: |
-          shopt -s extglob dotglob
           REPO_NAME="${{ github.event.repository.name }}"
-          mkdir "$REPO_NAME"
-          mv !("$REPO_NAME") "$REPO_NAME"/
-          cd "$REPO_NAME"
-          zip -r "../${REPO_NAME}_${{ github.ref_name }}.zip" . -x@.distignore
+          TMP_DIR="$(mktemp -d)"
+          STAGING_DIR="${TMP_DIR}/${REPO_NAME}"
+          mkdir -p "$STAGING_DIR"
+          rsync -a --exclude-from=".distignore" ./ "$STAGING_DIR"/
+          cd "$TMP_DIR"
+          zip -r "${GITHUB_WORKSPACE}/${REPO_NAME}_${{ github.ref_name }}.zip" "$REPO_NAME"
 
       - name: Release
         uses: softprops/action-gh-release@v1

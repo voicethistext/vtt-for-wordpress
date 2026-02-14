@@ -1,8 +1,8 @@
 .distignore
-.git
+.git/
 .gitignore
-.github
-.wordpress-org
+.github/
+.wordpress-org/
 composer.json
 composer.lock
 CHANGELOG.md
