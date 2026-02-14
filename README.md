@@ -8,16 +8,6 @@ VoiceThisText allows you to easily integrate [VoiceThisText](https://voicethiste
 
 VoiceThisText connects to your own TTS provider accounts (ElevenLabs, OpenAI, etc.), so you have full control over the voices and models used.
 
-## Features
-
-- Generate audio versions of your posts using VoiceThisText
-- Choose your own TTS provider (ElevenLabs, OpenAI, etc.)
-- Select from voices available in your connected provider
-- Optionally override the default model
-- Automatically insert the audio player at the top or bottom of posts
-- Optional synchronized transcript highlighting
-- Regenerate audio when content changes
-
 ## Requirements
 
 - A [VoiceThisText](https://voicethistext.com) account with API access
@@ -28,10 +18,9 @@ VoiceThisText connects to your own TTS provider accounts (ElevenLabs, OpenAI, et
 ## Installation
 
 1. Download the plugin and upload to your `/wp-content/plugins/` directory
-2. Run `composer install` in the plugin directory
-3. Activate the plugin through the 'Plugins' menu in WordPress
-4. Go to Settings > VoiceThisText and enter your API key
-5. Select your TTS provider and configure your preferred voice and player settings
+2. Activate the plugin through the 'Plugins' menu in WordPress
+3. Go to Settings > VoiceThisText and enter your API key
+4. Select your TTS provider and configure your preferred voice and player settings
 
 ## Usage
 
