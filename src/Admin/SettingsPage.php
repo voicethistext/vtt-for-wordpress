@@ -46,6 +46,7 @@ class SettingsPage
     public function sanitize(array $input): array
     {
         $sanitized = get_option(self::OPTION_NAME, []);
+        $advancedSettingsSubmitted = isset($input['_vtt_advanced_settings_submitted']) && $input['_vtt_advanced_settings_submitted'] === '1';
 
         // Text fields
         $textFields = ['api_key', 'content_selector', 'player_color', 'toggle_text', 'toggle_stop_text'];
@@ -58,19 +59,27 @@ class SettingsPage
         // Select fields (IDs)
         $selectFields = ['provider_id', 'voice_id', 'model_id', 'append_to_post', 'player_variant', 'player_theme', 'player_mode', 'toggle_variant', 'player_transcript'];
         foreach ($selectFields as $field) {
+            if (!$advancedSettingsSubmitted && !isset($input[$field])) {
+                continue;
+            }
+
             $sanitized[$field] = isset($input[$field]) ? sanitize_text_field($input[$field]) : '';
         }
 
         // Checkboxes
         $checkboxFields = ['generate_transcript', 'enable_transcript_sync', 'show_download', 'show_volume', 'show_speed'];
         foreach ($checkboxFields as $field) {
+            if (!$advancedSettingsSubmitted && !isset($input[$field])) {
+                continue;
+            }
+
             $sanitized[$field] = !empty($input[$field]) ? '1' : '';
         }
 
         // Post types (array of strings)
         if (isset($input['post_types']) && is_array($input['post_types'])) {
             $sanitized['post_types'] = array_map('sanitize_key', $input['post_types']);
-        } else {
+        } elseif ($advancedSettingsSubmitted) {
             $sanitized['post_types'] = ['post'];
         }
 
@@ -121,7 +130,9 @@ class SettingsPage
         $showSpeed = self::get('show_speed', '1');
         $playerTranscript = self::get('player_transcript', 'false');
 
-        $providers = $this->getProviders($apiKey);
+        $providerResult = $this->getProviders($apiKey);
+        $providers = $providerResult['providers'];
+        $apiKeyError = $providerResult['error'];
         $voices = !empty($providerId) && !empty($apiKey) ? $this->getVoices($apiKey, $providerId) : [];
         $models = !empty($providerId) && !empty($apiKey) ? $this->getModels($apiKey, $providerId) : [];
 
@@ -141,6 +152,13 @@ class SettingsPage
                             'https://voicethistext.com/register'
                         ); ?>
                     </p>
+                    <p><?php esc_html_e('Enter and save your API key to unlock all plugin settings.', 'vttforwordpress'); ?></p>
+                </div>
+                <?php endif; ?>
+
+                <?php if (!empty($apiKeyError)): ?>
+                <div class="notice notice-error inline" style="margin: 15px 0;">
+                    <p><?php echo esc_html($apiKeyError); ?></p>
                 </div>
                 <?php endif; ?>
 
@@ -156,6 +174,9 @@ class SettingsPage
                         </td>
                     </tr>
                 </table>
+
+                <?php if (!empty($apiKey)): ?>
+                <input type="hidden" name="<?php echo self::OPTION_NAME; ?>[_vtt_advanced_settings_submitted]" value="1">
 
                 <h2><?php esc_html_e('Audio Generation', 'vttforwordpress'); ?></h2>
                 <table class="form-table">
@@ -380,6 +401,7 @@ class SettingsPage
                         </td>
                     </tr>
                 </table>
+                <?php endif; ?>
 
                 <?php submit_button(); ?>
             </form>
@@ -397,12 +419,18 @@ class SettingsPage
             const nonce = <?php echo json_encode($nonce); ?>;
 
             // Toggle mode options visibility
-            playerModeSelect.addEventListener('change', function() {
-                const isToggle = this.value === 'toggle';
-                toggleModeOptions.forEach(row => {
-                    row.style.display = isToggle ? '' : 'none';
+            if (playerModeSelect) {
+                playerModeSelect.addEventListener('change', function() {
+                    const isToggle = this.value === 'toggle';
+                    toggleModeOptions.forEach(row => {
+                        row.style.display = isToggle ? '' : 'none';
+                    });
                 });
-            });
+            }
+
+            if (!providerSelect || !modelSelect || !voiceSelect || !modelSpinner || !voiceSpinner) {
+                return;
+            }
 
             providerSelect.addEventListener('change', async function() {
                 const providerId = this.value;
@@ -481,13 +509,36 @@ class SettingsPage
     private function getProviders(?string $apiKey): array
     {
         if (empty($apiKey)) {
-            return [];
+            return [
+                'providers' => [],
+                'error' => null,
+            ];
         }
 
         $response = (new Api($apiKey))->getProviders();
 
-        if ($response->isError() || $response->status() !== 200) {
-            return [];
+        if ($response->isError()) {
+            return [
+                'providers' => [],
+                'error' => $response->getErrorMessage() ?: __('Unable to validate API key. Please try again.', 'vttforwordpress'),
+            ];
+        }
+
+        if ($response->status() !== 200) {
+            $status = $response->status();
+            if ($status === 401 || $status === 403) {
+                $message = __('Invalid API key. Please check your API key and save again.', 'vttforwordpress');
+            } else {
+                $message = sprintf(
+                    __('Unable to load providers (HTTP %d). Please verify your API key.', 'vttforwordpress'),
+                    $status
+                );
+            }
+
+            return [
+                'providers' => [],
+                'error' => $message,
+            ];
         }
 
         $api = $response->json();
@@ -502,7 +553,10 @@ class SettingsPage
             }
         }
 
-        return $providers;
+        return [
+            'providers' => $providers,
+            'error' => null,
+        ];
     }
 
     private function getVoices(string $apiKey, string $providerId): array

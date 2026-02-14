@@ -14,6 +14,18 @@ Integrate VoiceThisText with WordPress to automatically generate audio versions 
 
 VTT for WordPress allows you to easily integrate [VoiceThisText](https://voicethistext.com) with your WordPress site. Automatically generate high-quality AI-powered audio versions of your blog posts, giving your readers the option to listen instead of read.
 
+== Privacy ==
+
+This plugin connects to the VoiceThisText service to generate and manage audio.
+
+When you generate or regenerate audio, the plugin sends post content and selected generation settings (such as provider, voice, and model identifiers) to VoiceThisText.
+
+When front-end playback is enabled for a post, the plugin loads the player embed script from the VoiceThisText domain.
+
+Data is sent only after a site administrator configures an API key and enables plugin features.
+
+For details on how VoiceThisText handles data, please review the VoiceThisText privacy policy and terms on voicethistext.com.
+
 = Features =
 
 * Generate audio versions of your posts using VoiceThisText

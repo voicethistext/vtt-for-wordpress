@@ -4,6 +4,7 @@ namespace VoiceThisText\VttForWordPress\Jobs;
 
 use VoiceThisText\VttForWordPress\Admin\SettingsPage;
 use VoiceThisText\VttForWordPress\Client\Api;
+use VoiceThisText\VttForWordPress\Client\Response;
 use VoiceThisText\VttForWordPress\Helpers\ContentHasher;
 use VoiceThisText\VttForWordPress\Transformers\PostContentToTTSContent;
 use Jeffreyvr\WPJobScheduler\Interfaces\Jobable;
@@ -60,13 +61,15 @@ class RegenerateAudioGenerationJob implements Jobable
         ]);
 
         if ($response->isError()) {
+            update_post_meta($this->postId, '_vtt_generation_status', 'failed');
             update_post_meta($this->postId, '_vtt_error', 'Request failed: ' . $response->getErrorMessage());
 
             return;
         }
 
         if ($response->status() !== 200 && $response->status() !== 201) {
-            update_post_meta($this->postId, '_vtt_error', $response->status().': '.$response->message());
+            update_post_meta($this->postId, '_vtt_generation_status', 'failed');
+            update_post_meta($this->postId, '_vtt_error', $response->status() . ': ' . $this->getApiErrorMessage($response));
 
             return;
         }
@@ -77,5 +80,32 @@ class RegenerateAudioGenerationJob implements Jobable
         update_post_meta($this->postId, '_vtt_generation_status', $data['data']['status'] ?? 'pending');
         update_post_meta($this->postId, '_vtt_audio_regenerated_at', time());
         ContentHasher::store($this->postId);
+    }
+
+    private function getApiErrorMessage(Response $response): string
+    {
+        $data = $response->json();
+
+        $message = $data['message'] ?? $data['error'] ?? $response->message() ?? __('Request failed', 'vttforwordpress');
+
+        if (isset($data['errors']) && is_array($data['errors'])) {
+            $details = [];
+
+            foreach ($data['errors'] as $fieldErrors) {
+                if (is_array($fieldErrors)) {
+                    $details[] = implode(', ', array_map('strval', $fieldErrors));
+                } elseif (!empty($fieldErrors)) {
+                    $details[] = (string) $fieldErrors;
+                }
+            }
+
+            $details = array_filter($details);
+
+            if (!empty($details)) {
+                return $message . ' ' . implode(' ', $details);
+            }
+        }
+
+        return $message;
     }
 }

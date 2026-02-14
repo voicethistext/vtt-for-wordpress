@@ -8,12 +8,10 @@ use VoiceThisText\VttForWordPress\Client\Api;
 
 class AddPlayerToPost
 {
-    private bool $scriptEnqueued = false;
-
     public function __construct()
     {
         add_filter('the_content', [$this, 'apply']);
-        add_action('wp_footer', [$this, 'enqueueEmbedScript'], 5);
+        add_action('wp_enqueue_scripts', [$this, 'enqueueEmbedScript']);
     }
 
     public function apply($content)
@@ -47,9 +45,6 @@ class AddPlayerToPost
             }
 
             $originalContent = $content;
-
-            // Mark that we need to enqueue the script
-            $this->scriptEnqueued = true;
 
             // Get player settings
             $variant = SettingsPage::get('player_variant', 'default');
@@ -99,17 +94,49 @@ class AddPlayerToPost
 
     public function enqueueEmbedScript()
     {
-        if (!$this->scriptEnqueued) {
+        if (!is_singular()) {
+            return;
+        }
+
+        global $post;
+
+        if (!$post instanceof \WP_Post) {
+            return;
+        }
+
+        // Check if this post type is supported
+        $postTypes = SettingsPage::get('post_types', ['post']);
+        if (!in_array($post->post_type, (array)$postTypes, true)) {
+            return;
+        }
+
+        $append = SettingsPage::get('append_to_post', false);
+        if (!$append) {
+            return;
+        }
+
+        $generationId = get_post_meta($post->ID, '_vtt_generation_id', true);
+        $status = get_post_meta($post->ID, '_vtt_generation_status', true);
+
+        if (empty($generationId) || $status !== 'completed') {
             return;
         }
 
         $baseUrl = Api::getBaseUrl();
-        echo '<script src="' . esc_url($baseUrl . '/js/embed.min.js') . '" defer></script>';
+        wp_enqueue_script(
+            'vtt-embed-script',
+            esc_url_raw($baseUrl . '/js/embed.min.js'),
+            [],
+            VTTFORWORDPRESS_PLUGIN_VERSION,
+            true
+        );
 
         // Add transcript highlight styling if transcript sync is enabled
         $enableTranscriptSync = SettingsPage::get('enable_transcript_sync', false);
         if ($enableTranscriptSync) {
-            echo '<style>.vtt-word-active { background-color: rgba(251, 191, 36, 0.5); }</style>';
+            wp_register_style('vtt-embed-inline-style', false, [], VTTFORWORDPRESS_PLUGIN_VERSION);
+            wp_enqueue_style('vtt-embed-inline-style');
+            wp_add_inline_style('vtt-embed-inline-style', '.vtt-word-active { background-color: rgba(251, 191, 36, 0.5); }');
         }
     }
 }

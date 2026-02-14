@@ -1,8 +1,8 @@
 {
-  "name": "jeffreyvr/vttforwordpress",
+  "name": "voicethistext/vtt-for-wordpress",
   "description": "Plugin to integrate VoiceThisText.com with WordPress",
   "type": "wordpress-plugin",
-  "license": "MIT",
+  "license": "GPL-2.0-or-later",
   "authors": [
     {
       "name": "Jeffrey van Rossum",

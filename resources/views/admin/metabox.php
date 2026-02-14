@@ -95,7 +95,7 @@ $hasFailed = $status === 'failed';
         <?php endif; ?>
 
         <div class="vtt-actions">
-            <button type="button" class="button button-primary vtt-btn-generate">
+            <button type="button" class="button button-primary <?php echo !empty($generationId) ? 'vtt-btn-regenerate' : 'vtt-btn-generate'; ?>">
                 <?php esc_html_e('Try Again', 'vttforwordpress'); ?>
             </button>
             <button type="button" class="button vtt-btn-delete">
