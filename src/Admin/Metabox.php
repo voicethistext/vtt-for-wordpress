@@ -34,9 +34,9 @@ class Metabox
             'nonce' => wp_create_nonce('vtt_generate_audio'),
             'postId' => get_the_ID(),
             'i18n' => [
-                'generating' => __('Generating audio...', 'vtt-for-wordpress'),
-                'confirmDelete' => __('Are you sure you want to delete the audio?', 'vtt-for-wordpress'),
-                'error' => __('An error occurred', 'vtt-for-wordpress'),
+                'generating' => __('Generating audio...', 'voicethistext'),
+                'confirmDelete' => __('Are you sure you want to delete the audio?', 'voicethistext'),
+                'error' => __('An error occurred', 'voicethistext'),
             ]
         ]);
 
@@ -59,7 +59,7 @@ class Metabox
         foreach ((array)$postTypes as $postType) {
             add_meta_box(
                 'vtt-audio-generation',
-                __('VoiceThisText', 'vtt-for-wordpress'),
+                __('VoiceThisText', 'voicethistext'),
                 [$this, 'render'],
                 $postType,
                 'side',
@@ -127,7 +127,7 @@ class Metabox
             update_post_meta($postId, '_vtt_audio_generated_at', $completedAt);
             delete_post_meta($postId, '_vtt_error');
         } elseif ($apiStatus === 'failed') {
-            $error = $data['data']['error'] ?? __('Generation failed', 'vtt-for-wordpress');
+            $error = $data['data']['error'] ?? __('Generation failed', 'voicethistext');
             update_post_meta($postId, '_vtt_error', $error);
         }
 
@@ -137,13 +137,13 @@ class Metabox
     public function deleteAudio(): void
     {
         if (!check_ajax_referer('vtt_generate_audio', 'nonce', false)) {
-            wp_send_json_error(['message' => __('Invalid security token', 'vtt-for-wordpress')]);
+            wp_send_json_error(['message' => __('Invalid security token', 'voicethistext')]);
         }
 
         $postId = isset($_POST['postId']) ? absint($_POST['postId']) : 0;
 
         if (!$postId || !current_user_can('edit_post', $postId)) {
-            wp_send_json_error(['message' => __('Permission denied', 'vtt-for-wordpress')]);
+            wp_send_json_error(['message' => __('Permission denied', 'voicethistext')]);
         }
 
         delete_post_meta($postId, '_vtt_generation_id');
@@ -155,7 +155,7 @@ class Metabox
         delete_post_meta($postId, '_vtt_error');
 
         wp_send_json_success([
-            'message' => __('Audio deleted successfully', 'vtt-for-wordpress'),
+            'message' => __('Audio deleted successfully', 'voicethistext'),
         ]);
     }
 }

@@ -5,12 +5,12 @@
  * @wordpress-plugin
  * Plugin name:         VoiceThisText
  * Description:         Plugin to integrate VoiceThisText.com with WordPress
- * Version:             0.3.5
+ * Version:             1.0.0
  * Requires at least:   6.0
  * Requires PHP:        8.0
  * Author:              Jeffrey van Rossum
  * Author URI:          https://vanrossum.dev
- * Text Domain:         vtt-for-wordpress
+ * Text Domain:         voicethistext
  * Domain Path:         /languages
  * License:             GPLv2 or later
  * License URI:         https://www.gnu.org/licenses/gpl-2.0.html
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 
 use VoiceThisText\VttForWordPress\VTTForWordpress;
 
-define('VTTFORWORDPRESS_PLUGIN_VERSION', '0.3.5');
+define('VTTFORWORDPRESS_PLUGIN_VERSION', '1.0.0');
 define('VTTFORWORDPRESS_PLUGIN_FILE', __FILE__);
 define('VTTFORWORDPRESS_PLUGIN_DIR', __DIR__);
 

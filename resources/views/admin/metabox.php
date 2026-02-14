@@ -25,13 +25,13 @@ $hasFailed = $status === 'failed';
         <!-- Completed State -->
         <div class="vtt-status vtt-status--completed">
             <span class="dashicons dashicons-yes-alt"></span>
-            <?php esc_html_e('Audio ready', 'vtt-for-wordpress'); ?>
+            <?php esc_html_e('Audio ready', 'voicethistext'); ?>
         </div>
 
         <?php if ($contentChanged): ?>
             <div class="vtt-notice vtt-notice--warning">
                 <span class="dashicons dashicons-info"></span>
-                <?php esc_html_e('Content has changed since audio was generated.', 'vtt-for-wordpress'); ?>
+                <?php esc_html_e('Content has changed since audio was generated.', 'voicethistext'); ?>
             </div>
         <?php endif; ?>
 
@@ -45,7 +45,7 @@ $hasFailed = $status === 'failed';
                 <?php
                 printf(
                     /* translators: %s: formatted date */
-                    esc_html__('Generated %s', 'vtt-for-wordpress'),
+                    esc_html__('Generated %s', 'voicethistext'),
                     esc_html(wp_date(get_option('date_format') . ' ' . get_option('time_format'), strtotime($generatedAt)))
                 );
                 ?>
@@ -54,11 +54,11 @@ $hasFailed = $status === 'failed';
 
         <div class="vtt-actions">
             <a href="<?php echo esc_url($baseUrl . '/g/' . $generationId); ?>" target="_blank" class="button">
-                <?php esc_html_e('View in VoiceThisText', 'vtt-for-wordpress'); ?>
+                <?php esc_html_e('View in VoiceThisText', 'voicethistext'); ?>
                 <span class="dashicons dashicons-external"></span>
             </a>
             <button type="button" class="button vtt-btn-regenerate">
-                <?php esc_html_e('Regenerate', 'vtt-for-wordpress'); ?>
+                <?php esc_html_e('Regenerate', 'voicethistext'); ?>
             </button>
             <button type="button" class="button vtt-btn-delete">
                 <span class="dashicons dashicons-trash"></span>
@@ -69,7 +69,7 @@ $hasFailed = $status === 'failed';
         <!-- Processing State -->
         <div class="vtt-status vtt-status--processing">
             <span class="spinner is-active"></span>
-            <?php esc_html_e('Generating audio...', 'vtt-for-wordpress'); ?>
+            <?php esc_html_e('Generating audio...', 'voicethistext'); ?>
         </div>
 
         <div class="vtt-progress">
@@ -77,7 +77,7 @@ $hasFailed = $status === 'failed';
                 <div class="vtt-progress-bar-inner"></div>
             </div>
             <p class="description">
-                <?php esc_html_e('This may take a minute. You can continue editing.', 'vtt-for-wordpress'); ?>
+                <?php esc_html_e('This may take a minute. You can continue editing.', 'voicethistext'); ?>
             </p>
         </div>
 
@@ -85,7 +85,7 @@ $hasFailed = $status === 'failed';
         <!-- Failed State -->
         <div class="vtt-status vtt-status--failed">
             <span class="dashicons dashicons-warning"></span>
-            <?php esc_html_e('Generation failed', 'vtt-for-wordpress'); ?>
+            <?php esc_html_e('Generation failed', 'voicethistext'); ?>
         </div>
 
         <?php if ($error): ?>
@@ -96,10 +96,10 @@ $hasFailed = $status === 'failed';
 
         <div class="vtt-actions">
             <button type="button" class="button button-primary <?php echo !empty($generationId) ? 'vtt-btn-regenerate' : 'vtt-btn-generate'; ?>">
-                <?php esc_html_e('Try Again', 'vtt-for-wordpress'); ?>
+                <?php esc_html_e('Try Again', 'voicethistext'); ?>
             </button>
             <button type="button" class="button vtt-btn-delete">
-                <?php esc_html_e('Dismiss', 'vtt-for-wordpress'); ?>
+                <?php esc_html_e('Dismiss', 'voicethistext'); ?>
             </button>
         </div>
 
@@ -107,18 +107,18 @@ $hasFailed = $status === 'failed';
         <!-- Initial State -->
         <div class="vtt-initial">
             <p class="description">
-                <?php esc_html_e('Generate audio from this post\'s content using VoiceThisText.', 'vtt-for-wordpress'); ?>
+                <?php esc_html_e('Generate audio from this post\'s content using VoiceThisText.', 'voicethistext'); ?>
             </p>
 
             <div class="vtt-unsaved-notice" style="display: none;">
                 <div class="notice notice-warning inline">
-                    <p><?php esc_html_e('Please save the post before generating audio.', 'vtt-for-wordpress'); ?></p>
+                    <p><?php esc_html_e('Please save the post before generating audio.', 'voicethistext'); ?></p>
                 </div>
             </div>
 
             <button type="button" style="display: flex; align-items: center; gap: 4px;" class="button button-primary vtt-btn-generate">
                 <span class="dashicons dashicons-controls-volumeon"></span>
-                <?php esc_html_e('Generate Audio', 'vtt-for-wordpress'); ?>
+                <?php esc_html_e('Generate Audio', 'voicethistext'); ?>
             </button>
         </div>
     <?php endif; ?>

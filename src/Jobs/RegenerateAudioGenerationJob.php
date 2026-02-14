@@ -86,7 +86,7 @@ class RegenerateAudioGenerationJob implements Jobable
     {
         $data = $response->json();
 
-        $message = $data['message'] ?? $data['error'] ?? $response->message() ?? __('Request failed', 'vtt-for-wordpress');
+        $message = $data['message'] ?? $data['error'] ?? $response->message() ?? __('Request failed', 'voicethistext');
 
         if (isset($data['errors']) && is_array($data['errors'])) {
             $details = [];

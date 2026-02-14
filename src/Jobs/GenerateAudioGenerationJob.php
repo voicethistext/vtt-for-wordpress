@@ -41,7 +41,7 @@ class GenerateAudioGenerationJob implements Jobable
 
         if (empty($providerId) || empty($voiceId)) {
             update_post_meta($this->postId, '_vtt_generation_status', 'failed');
-            update_post_meta($this->postId, '_vtt_error', __('Please configure a provider and voice in VoiceThisText settings.', 'vtt-for-wordpress'));
+            update_post_meta($this->postId, '_vtt_error', __('Please configure a provider and voice in VoiceThisText settings.', 'voicethistext'));
 
             return;
         }
@@ -118,7 +118,7 @@ class GenerateAudioGenerationJob implements Jobable
     {
         $data = $response->json();
 
-        $message = $data['message'] ?? $data['error'] ?? $response->message() ?? __('Request failed', 'vtt-for-wordpress');
+        $message = $data['message'] ?? $data['error'] ?? $response->message() ?? __('Request failed', 'voicethistext');
 
         if (isset($data['errors']) && is_array($data['errors'])) {
             $details = [];

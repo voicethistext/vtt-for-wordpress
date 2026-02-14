@@ -34,7 +34,7 @@ class PostsListIntegration
 
             // Insert after title column
             if ($key === 'title') {
-                $newColumns['vtt_audio'] = __('Audio', 'vtt-for-wordpress');
+                $newColumns['vtt_audio'] = __('Audio', 'voicethistext');
             }
         }
 
@@ -54,25 +54,25 @@ class PostsListIntegration
         $status = get_post_meta($postId, '_vtt_generation_status', true);
 
         if (empty($generationId)) {
-            echo '<span class="dashicons dashicons-minus" style="color: #a7aaad;" title="' . esc_attr__('No audio', 'vtt-for-wordpress') . '"></span>';
+            echo '<span class="dashicons dashicons-minus" style="color: #a7aaad;" title="' . esc_attr__('No audio', 'voicethistext') . '"></span>';
             return;
         }
 
         if (in_array($status, ['pending', 'processing'])) {
-            echo '<span class="dashicons dashicons-update" style="color: #2271b1;" title="' . esc_attr__('Processing', 'vtt-for-wordpress') . '"></span>';
+            echo '<span class="dashicons dashicons-update" style="color: #2271b1;" title="' . esc_attr__('Processing', 'voicethistext') . '"></span>';
             return;
         }
 
         if ($status === 'failed') {
-            echo '<span class="dashicons dashicons-warning" style="color: #d63638;" title="' . esc_attr__('Failed', 'vtt-for-wordpress') . '"></span>';
+            echo '<span class="dashicons dashicons-warning" style="color: #d63638;" title="' . esc_attr__('Failed', 'voicethistext') . '"></span>';
             return;
         }
 
         if ($status === 'completed') {
             if (ContentHasher::hasChanged($postId)) {
-                echo '<span class="dashicons dashicons-yes-alt" style="color: #dba617;" title="' . esc_attr__('Audio ready - content changed', 'vtt-for-wordpress') . '"></span>';
+                echo '<span class="dashicons dashicons-yes-alt" style="color: #dba617;" title="' . esc_attr__('Audio ready - content changed', 'voicethistext') . '"></span>';
             } else {
-                echo '<span class="dashicons dashicons-yes-alt" style="color: #00a32a;" title="' . esc_attr__('Audio ready', 'vtt-for-wordpress') . '"></span>';
+                echo '<span class="dashicons dashicons-yes-alt" style="color: #00a32a;" title="' . esc_attr__('Audio ready', 'voicethistext') . '"></span>';
             }
             return;
         }
@@ -86,8 +86,8 @@ class PostsListIntegration
      */
     public function addBulkActions(array $actions): array
     {
-        $actions['vtt_generate_audio'] = __('Generate Audio', 'vtt-for-wordpress');
-        $actions['vtt_regenerate_audio'] = __('Regenerate Audio', 'vtt-for-wordpress');
+        $actions['vtt_generate_audio'] = __('Generate Audio', 'voicethistext');
+        $actions['vtt_regenerate_audio'] = __('Regenerate Audio', 'voicethistext');
 
         return $actions;
     }
@@ -181,8 +181,8 @@ class PostsListIntegration
         }
 
         $actionLabel = $action === 'vtt_generate_audio'
-            ? __('generation', 'vtt-for-wordpress')
-            : __('regeneration', 'vtt-for-wordpress');
+            ? __('generation', 'voicethistext')
+            : __('regeneration', 'voicethistext');
 
         $messages = [];
 
@@ -193,7 +193,7 @@ class PostsListIntegration
                     'Queued %1$d post for audio %2$s.',
                     'Queued %1$d posts for audio %2$s.',
                     $queued,
-                    'vtt-for-wordpress'
+                    'voicethistext'
                 ),
                 $queued,
                 $actionLabel
@@ -207,7 +207,7 @@ class PostsListIntegration
                     '%d post was skipped.',
                     '%d posts were skipped.',
                     $skipped,
-                    'vtt-for-wordpress'
+                    'voicethistext'
                 ),
                 $skipped
             );

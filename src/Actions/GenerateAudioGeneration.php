@@ -77,7 +77,7 @@ class GenerateAudioGeneration
         // Check for timeout (fallback if webhook fails)
         if ($startedAt && (time() - $startedAt) > $timeout && $status !== 'completed') {
             update_post_meta($postId, '_vtt_generation_status', 'failed');
-            update_post_meta($postId, '_vtt_error', __('Generation timed out', 'vtt-for-wordpress'));
+            update_post_meta($postId, '_vtt_error', __('Generation timed out', 'voicethistext'));
             delete_post_meta($postId, '_vtt_generation_started_at');
             $payload['mayPoll'] = false;
             $payload['html'] = '<p style="color: red;">Audio generation timed out. Please try again.</p>';
@@ -92,7 +92,7 @@ class GenerateAudioGeneration
             delete_post_meta($postId, '_vtt_generation_started_at');
             $payload['mayPoll'] = false;
             $error = get_post_meta($postId, '_vtt_error', true);
-            $payload['html'] = '<p style="color: red;">' . esc_html($error ?: __('Audio generation failed.', 'vtt-for-wordpress')) . '</p>';
+            $payload['html'] = '<p style="color: red;">' . esc_html($error ?: __('Audio generation failed.', 'voicethistext')) . '</p>';
         } else {
             // Still pending/processing
             $payload['mayPoll'] = true;

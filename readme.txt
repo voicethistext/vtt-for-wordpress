@@ -4,7 +4,7 @@ Plugin URI: https://vanrossum.dev
 Contributors: jeffreyvr
 Requires at least: 6.0
 Tested up to: 6.9
-Stable Tag: 0.3.3
+Stable Tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,28 +67,5 @@ Simply click the "Regenerate" button in the VoiceThisText metabox when editing y
 
 == Changelog ==
 
-= 0.3.3 =
-* Standardize text domain to vtt-for-wordpress
-* Improve release packaging excludes
-* Improve generation error handling and polling stop behavior
-
-= 0.2.2 =
-* Remove settings migration logic
-
-= 0.2.1 =
-* Auto-sync generation status from API when webhook fails
-* Fix player controls not showing for existing installations after upgrade
-
-= 0.2.0 =
-* New JavaScript-based player (replaces iframe)
-* Player customization: variant (default/compact), theme, accent color
-* Toggle mode for "Listen to article" button
-* Built-in transcript display options
-* Show/hide volume, speed, and download controls
-* Transcript sync now uses native player feature
-
-= 0.1.1 =
-* Changes to use custom TTS providers
-
-= 0.1.0 =
-* Initial release
+= 1.0.0 =
+* First stable release

@@ -20,8 +20,6 @@ class VTTForWordpress
 
     public function __construct()
     {
-        add_action('plugins_loaded', [$this, 'loadTextdomain']);
-
         new \VoiceThisText\VttForWordPress\Admin\SettingsPage;
         new \VoiceThisText\VttForWordPress\Admin\AjaxHandler;
         new \VoiceThisText\VttForWordPress\Admin\Metabox;
@@ -43,14 +41,5 @@ class VTTForWordpress
                 // Jobs are dispatched on-demand, no scheduled jobs needed
             })
             ->boot();
-    }
-
-    public function loadTextdomain(): void
-    {
-        load_plugin_textdomain(
-            'vtt-for-wordpress',
-            false,
-            dirname(plugin_basename(VTTFORWORDPRESS_PLUGIN_FILE)).'/languages/'
-        );
     }
 }
