@@ -69,3 +69,18 @@ Simply click the "Regenerate" button in the VoiceThisText metabox when editing y
 
 = 1.0.0 =
 * First stable release
+
+== External services ==
+
+This plugin connects to the [VoiceThisText](https://voicethistext.com) external service to generate and manage text-to-speech audio for your WordPress posts.
+
+= What data is sent and when =
+
+* When an administrator generates or regenerates audio for a post, the plugin sends the post content along with selected generation settings (such as provider, voice, and model identifiers) to the VoiceThisText API at `https://voicethistext.com/api/v1/`.
+* When a webhook is registered or unregistered (on plugin activation/deactivation or settings change), the plugin communicates with the VoiceThisText API to manage webhook endpoints.
+* When front-end playback is enabled for a post, the plugin loads the JavaScript player embed script from `https://voicethistext.com/js/embed.min.js`.
+
+Data is only sent after a site administrator has configured an API key and enabled the relevant plugin features.
+
+* [VoiceThisText Terms of Service](https://voicethistext.com/terms)
+* [VoiceThisText Privacy Policy](https://voicethistext.com/privacy)

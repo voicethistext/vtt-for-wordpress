@@ -46,6 +46,24 @@ class Metabox
             [],
             VTTFORWORDPRESS_PLUGIN_VERSION
         );
+
+        // Enqueue embed script for metabox player preview
+        $postId = get_the_ID();
+        if ($postId) {
+            $generationId = get_post_meta($postId, '_vtt_generation_id', true);
+            $status = get_post_meta($postId, '_vtt_generation_status', true);
+
+            if (!empty($generationId) && $status === 'completed') {
+                $baseUrl = Api::getBaseUrl();
+                wp_enqueue_script(
+                    'vtt-embed-script',
+                    esc_url_raw($baseUrl . '/js/embed.min.js'),
+                    [],
+                    VTTFORWORDPRESS_PLUGIN_VERSION,
+                    ['strategy' => 'defer']
+                );
+            }
+        }
     }
 
     public function register(): void

@@ -37,7 +37,6 @@ $hasFailed = $status === 'failed';
 
         <div class="vtt-player">
             <div data-variant="compact" data-show-download="true" data-show-speed="true" data-voicethistext="<?php echo esc_attr($generationId); ?>"></div>
-            <script src="<?php echo esc_url($baseUrl . '/js/embed.min.js'); ?>" defer></script>
         </div>
 
         <?php if ($generatedAt): ?>

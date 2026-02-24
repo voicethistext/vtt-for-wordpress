@@ -1,3 +1,9 @@
+<?php
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+?>
 <div
     data-voicethistext="<?php echo esc_attr($generationId); ?>"
     <?php if (!empty($variant)): ?>data-variant="<?php echo esc_attr($variant); ?>"<?php endif; ?>

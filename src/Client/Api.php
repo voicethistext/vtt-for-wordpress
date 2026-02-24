@@ -12,7 +12,7 @@ class Api
     {
         // Use development URL when WordPress is in development mode
         if (wp_get_environment_type() === 'development' || wp_get_environment_type() === 'local') {
-            $this->url = 'https://voicethistext.test/api/v1/';
+            $this->url = defined('VTT_API_URL') ? esc_url(VTT_API_URL) : 'https://voicethistext.test/api/v1/';
             // Disable SSL verification in development
             $this->args['sslverify'] = false;
         } else {

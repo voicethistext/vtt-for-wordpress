@@ -12,7 +12,7 @@
   ],
   "require": {
     "php": "^8.0",
-    "automattic/jetpack-autoloader": "^2.10",
+    "automattic/jetpack-autoloader": "^5.0",
     "jeffreyvanrossum/wp-views": "^0.1",
     "jeffreyvanrossum/wp-job-scheduler": "^0.1.3"
   },
