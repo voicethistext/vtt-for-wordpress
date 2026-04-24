@@ -2,6 +2,13 @@
 
 All notable changes to `VoiceThisText` will be documented in this file.
 
+## 1.0.1 - 2026-04-24
+
+- Added: self-hosted plugin update mechanism so sites receive updates from voicethistext.com.
+- Improved: metabox polling now stops after 3 minutes with a "Still working..." message instead of surfacing spurious errors when background jobs run long.
+- Changed: generation completion and failure are shown inline with an explicit "Reload" button — the metabox no longer refreshes the page automatically.
+- Fixed: removed a broken template reference in the generation/regeneration AJAX response.
+
 ## 1.0.0 - 2026-02-24
 
 - Initial release

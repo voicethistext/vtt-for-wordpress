@@ -47,7 +47,6 @@ class GenerateAudioGeneration
         ]);
 
         wp_send_json_success([
-            'html' => View::render('actions.in-progress'),
             'mayPoll' => true,
         ]);
     }
@@ -80,21 +79,21 @@ class GenerateAudioGeneration
             update_post_meta($postId, '_vtt_error', __('Generation timed out', 'voicethistext'));
             delete_post_meta($postId, '_vtt_generation_started_at');
             $payload['mayPoll'] = false;
-            $payload['html'] = '<p style="color: red;">Audio generation timed out. Please try again.</p>';
+            $payload['status'] = 'failed';
+            $payload['error'] = __('Generation timed out', 'voicethistext');
             wp_send_json_success($payload);
         }
 
         if ($status === 'completed') {
             delete_post_meta($postId, '_vtt_generation_started_at');
             $payload['mayPoll'] = false;
-            $payload['html'] = View::render('actions.progressed', ['generationId' => $generationId]);
+            $payload['status'] = 'completed';
         } elseif ($status === 'failed') {
             delete_post_meta($postId, '_vtt_generation_started_at');
             $payload['mayPoll'] = false;
-            $error = get_post_meta($postId, '_vtt_error', true);
-            $payload['html'] = '<p style="color: red;">' . esc_html($error ?: __('Audio generation failed.', 'voicethistext')) . '</p>';
+            $payload['status'] = 'failed';
+            $payload['error'] = get_post_meta($postId, '_vtt_error', true) ?: __('Audio generation failed.', 'voicethistext');
         } else {
-            // Still pending/processing
             $payload['mayPoll'] = true;
         }
 

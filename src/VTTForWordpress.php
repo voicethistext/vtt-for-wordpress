@@ -26,6 +26,7 @@ class VTTForWordpress
         new \VoiceThisText\VttForWordPress\Admin\PostsListIntegration;
         new \VoiceThisText\VttForWordPress\Api\WebhookController;
         new \VoiceThisText\VttForWordPress\Filters\AddPlayerToPost;
+        new \VoiceThisText\VttForWordPress\Update\PluginUpdater;
         \VoiceThisText\VttForWordPress\Actions\GenerateAudioGeneration::init();
         \VoiceThisText\VttForWordPress\Actions\RegenerateAudioGeneration::init();
 

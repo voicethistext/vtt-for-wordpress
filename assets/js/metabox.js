@@ -10,7 +10,9 @@
     const postId = metabox.dataset.postId;
     const { ajaxUrl, nonce, i18n } = window.vttMetabox || {};
 
+    const POLL_MAX_MS = 3 * 60 * 1000;
     let pollInterval = null;
+    let pollStartedAt = null;
     let hasUnsavedChanges = false;
 
     // Watch for unsaved changes in Gutenberg
@@ -59,6 +61,11 @@
                 deleteAudio();
             }
         }
+
+        if (target.classList.contains('vtt-btn-refresh')) {
+            e.preventDefault();
+            location.reload();
+        }
     });
 
     function generateAudio(action) {
@@ -100,8 +107,15 @@
 
     function startPolling(pollAction) {
         if (pollInterval) return;
+        pollStartedAt = Date.now();
 
         pollInterval = setInterval(() => {
+            if (Date.now() - pollStartedAt > POLL_MAX_MS) {
+                stopPolling();
+                showStillWorking();
+                return;
+            }
+
             fetch(ajaxUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -116,17 +130,24 @@
                 if (data.success) {
                     if (!data.data?.mayPoll) {
                         stopPolling();
-                        // Reload to get fresh state
-                        location.reload();
+                        if (data.data?.status === 'completed') {
+                            showCompleted();
+                        } else {
+                            showFailed(data.data?.error || i18n.error);
+                        }
                     }
                 } else {
+                    // The background job is decoupled from this polling loop,
+                    // so transient auth/nonce hiccups here don't mean the
+                    // generation failed. Fall back to the "still working"
+                    // state and let the user refresh to see the final result.
                     stopPolling();
-                    showError(data.data?.message || i18n.error);
+                    showStillWorking();
                 }
             })
             .catch(() => {
                 stopPolling();
-                showError(i18n.error);
+                showStillWorking();
             });
         }, 3000);
     }
@@ -159,6 +180,57 @@
         .catch(() => {
             showError(i18n.error);
         });
+    }
+
+    function showCompleted() {
+        metabox.innerHTML = `
+            <div class="vtt-status vtt-status--completed">
+                <span class="dashicons dashicons-yes-alt" style="color: #00a32a;"></span>
+                ${wp.i18n?.__('Audio generated', 'voicethistext') || 'Audio generated'}
+            </div>
+            <div class="notice notice-success inline">
+                <p>${wp.i18n?.__('Reload the page to see the player.', 'voicethistext') || 'Reload the page to see the player.'}</p>
+            </div>
+            <div class="vtt-actions">
+                <button type="button" class="button button-primary vtt-btn-refresh">
+                    ${wp.i18n?.__('Reload', 'voicethistext') || 'Reload'}
+                </button>
+            </div>
+        `;
+    }
+
+    function showFailed(message) {
+        metabox.innerHTML = `
+            <div class="vtt-status vtt-status--failed">
+                <span class="dashicons dashicons-warning"></span>
+                ${wp.i18n?.__('Generation failed', 'voicethistext') || 'Generation failed'}
+            </div>
+            <div class="notice notice-error inline">
+                <p>${escapeHtml(message)}</p>
+            </div>
+            <div class="vtt-actions">
+                <button type="button" class="button button-primary vtt-btn-refresh">
+                    ${wp.i18n?.__('Reload', 'voicethistext') || 'Reload'}
+                </button>
+            </div>
+        `;
+    }
+
+    function showStillWorking() {
+        metabox.innerHTML = `
+            <div class="vtt-status vtt-status--processing">
+                <span class="spinner is-active"></span>
+                ${wp.i18n?.__('Still working…', 'voicethistext') || 'Still working…'}
+            </div>
+            <div class="notice notice-info inline">
+                <p>${wp.i18n?.__('This is taking a little longer than usual. Please refresh the page in a minute to check the status.', 'voicethistext') || 'This is taking a little longer than usual. Please refresh the page in a minute to check the status.'}</p>
+            </div>
+            <div class="vtt-actions">
+                <button type="button" class="button button-primary vtt-btn-refresh">
+                    ${wp.i18n?.__('Refresh', 'voicethistext') || 'Refresh'}
+                </button>
+            </div>
+        `;
     }
 
     function showError(message) {
