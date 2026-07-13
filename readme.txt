@@ -72,6 +72,7 @@ Simply click the "Regenerate" button in the VoiceThisText metabox when editing y
 = 1.1.0 =
 * Added: exclude content from audio narration in the block editor (block toolbar, sidebar toggle, and inline format) via the `audio-skip` class.
 * Added: global Project setting — select an existing VoiceThisText project or create one for this site so generations are attributed via `project_id`.
+* Changed: plugin updates are served from GitHub releases via plugin-update-checker (release zip assets including vendor/).
 * Fixed: TTS content transform preserves `audio-skip` / `data-audio-skip` markers (including on wrappers like images/figures) so excluded regions reach VoiceThisText correctly.
 * Improved: if a configured project was deleted in VoiceThisText, clear it, retry generation without a project, and show an admin notice to re-select.
 

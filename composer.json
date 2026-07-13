@@ -14,7 +14,8 @@
     "php": "^8.0",
     "automattic/jetpack-autoloader": "^5.0",
     "jeffreyvanrossum/wp-views": "^0.1",
-    "jeffreyvanrossum/wp-job-scheduler": "^0.1.3"
+    "jeffreyvanrossum/wp-job-scheduler": "^0.1.3",
+    "yahnis-elsts/plugin-update-checker": "^5.7"
   },
   "autoload": {
     "psr-4": {

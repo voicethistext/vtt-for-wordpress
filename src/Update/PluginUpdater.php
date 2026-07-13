@@ -2,151 +2,77 @@
 
 namespace VoiceThisText\VttForWordPress\Update;
 
-use stdClass;
-use WP_Upgrader;
+use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
 
+/**
+ * Serves plugin updates from GitHub releases instead of wordpress.org.
+ */
 class PluginUpdater
 {
-    private const PLUGIN_SLUG = 'vtt-for-wordpress';
-    private const PLUGIN_FILE = 'vtt-for-wordpress/vtt-for-wordpress.php';
+    private const REPOSITORY = 'https://github.com/voicethistext/vtt-for-wordpress/';
 
-    private string $updateUrl;
-    private string $cacheKey = 'vtt_for_wordpress_updater';
+    private const PLUGIN_SLUG = 'vtt-for-wordpress';
+
+    /**
+     * Matches the release asset from the release workflow, e.g.
+     * vtt-for-wordpress_1.1.0.zip or vtt-for-wordpress_v1.1.0.zip.
+     */
+    private const ASSET_PATTERN = '/vtt-for-wordpress(_.*)?\.zip$/i';
 
     public function __construct()
     {
-        $this->updateUrl = defined('VTT_UPDATE_URL')
-            ? esc_url_raw(VTT_UPDATE_URL)
-            : $this->defaultUpdateUrl();
-
-        add_filter('plugins_api', [$this, 'pluginInfo'], 20, 3);
-        add_filter('site_transient_update_plugins', [$this, 'checkUpdate']);
-        add_action('upgrader_process_complete', [$this, 'purgeCache'], 10, 2);
+        $this->register();
     }
 
-    private function defaultUpdateUrl(): string
+    public function register(): void
     {
-        $env = wp_get_environment_type();
-        $base = ($env === 'development' || $env === 'local')
-            ? 'https://voicethistext.test'
-            : 'https://voicethistext.com';
-
-        return $base . '/api/wordpress/update-check';
-    }
-
-    private function fetchUpdateData(): object|false
-    {
-        $cached = get_transient($this->cacheKey);
-
-        if ($cached === 'error') {
-            return false;
-        }
-
-        if ($cached !== false) {
-            $decoded = json_decode($cached);
-
-            return ($decoded instanceof stdClass) ? $decoded : false;
-        }
-
-        $response = wp_remote_get($this->updateUrl, [
-            'timeout' => 10,
-            'sslverify' => defined('VTT_SSL_VERIFY') ? VTT_SSL_VERIFY : true,
-        ]);
-
-        if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200) {
-            set_transient($this->cacheKey, 'error', 10 * MINUTE_IN_SECONDS);
-
-            return false;
-        }
-
-        $body = wp_remote_retrieve_body($response);
-
-        if (empty($body)) {
-            set_transient($this->cacheKey, 'error', 10 * MINUTE_IN_SECONDS);
-
-            return false;
-        }
-
-        set_transient($this->cacheKey, $body, DAY_IN_SECONDS);
-
-        $decoded = json_decode($body);
-
-        return ($decoded instanceof stdClass) ? $decoded : false;
-    }
-
-    public function pluginInfo(object|array|bool $result, string $action, object $args): object|array|bool
-    {
-        if ($action !== 'plugin_information' || ($args->slug ?? '') !== self::PLUGIN_SLUG) {
-            return $result;
-        }
-
-        $remote = $this->fetchUpdateData();
-
-        if (! $remote || empty($remote->version)) {
-            return $result;
-        }
-
-        $pluginData = get_plugin_data(VTTFORWORDPRESS_PLUGIN_FILE);
-
-        $info = clone $remote;
-        $info->name = $pluginData['Name'];
-        $info->slug = self::PLUGIN_SLUG;
-        $info->sections = (array) ($info->sections ?? []);
-
-        return $info;
-    }
-
-    public function checkUpdate(object|bool $transient): object|bool
-    {
-        if (empty($transient->checked)) {
-            return $transient;
-        }
-
-        $res = (object) [
-            'id' => self::PLUGIN_FILE,
-            'slug' => self::PLUGIN_SLUG,
-            'plugin' => self::PLUGIN_FILE,
-            'new_version' => VTTFORWORDPRESS_PLUGIN_VERSION,
-            'url' => '',
-            'package' => '',
-            'icons' => [],
-            'banners' => [],
-            'banners_rtl' => [],
-            'tested' => '',
-            'requires_php' => '',
-            'compatibility' => new stdClass(),
-        ];
-
-        $remote = $this->fetchUpdateData();
-
-        if ($remote && ! empty($remote->version)
-            && version_compare(VTTFORWORDPRESS_PLUGIN_VERSION, $remote->version, '<')
-        ) {
-            $res->new_version = $remote->version;
-            $res->package = $remote->download_url ?? '';
-            $res->tested = $remote->tested ?? '';
-            $res->requires_php = $remote->requires_php ?? '';
-
-            $transient->response[self::PLUGIN_FILE] = $res;
-        } else {
-            $transient->no_update[self::PLUGIN_FILE] = $res;
-        }
-
-        return $transient;
-    }
-
-    public function purgeCache(WP_Upgrader $upgrader, array $options): void
-    {
-        if ($options['action'] !== 'update' || $options['type'] !== 'plugin') {
+        if (! class_exists(PucFactory::class)) {
             return;
         }
 
-        foreach ($options['plugins'] ?? [] as $plugin) {
-            if ($plugin === self::PLUGIN_FILE) {
-                delete_transient($this->cacheKey);
+        $checker = PucFactory::buildUpdateChecker(
+            self::REPOSITORY,
+            VTTFORWORDPRESS_PLUGIN_FILE,
+            self::PLUGIN_SLUG,
+        );
 
-                return;
-            }
+        // Prefer the attached zip asset over GitHub's source archive so vendor/ is present.
+        $api = $checker->getVcsApi();
+
+        if (method_exists($api, 'enableReleaseAssets')) {
+            $api->enableReleaseAssets(self::ASSET_PATTERN);
         }
+
+        // Optional: define('VTT_GITHUB_TOKEN', 'ghp_...'); for higher rate limits / private repos.
+        if (defined('VTT_GITHUB_TOKEN') && VTT_GITHUB_TOKEN !== '') {
+            $checker->setAuthentication((string) VTT_GITHUB_TOKEN);
+        }
+
+        // PUC defaults to a 3s timeout, which often yields http_request_failed against GitHub
+        // (several sequential API calls for release metadata, plugin header, readme, …).
+        add_filter(
+            'puc_request_info_options-'.self::PLUGIN_SLUG,
+            [$this, 'filterRequestOptions']
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $options
+     * @return array<string, mixed>
+     */
+    public function filterRequestOptions(array $options): array
+    {
+        $options['timeout'] = 15;
+
+        if (! isset($options['headers']) || ! is_array($options['headers'])) {
+            $options['headers'] = [];
+        }
+
+        // GitHub requires a User-Agent; be explicit in case another filter stripped it.
+        if (empty($options['headers']['User-Agent'])) {
+            $options['headers']['User-Agent'] = 'WordPress/'.get_bloginfo('version').'; VoiceThisText/'.VTTFORWORDPRESS_PLUGIN_VERSION;
+        }
+
+        return $options;
     }
 }
