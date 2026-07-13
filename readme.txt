@@ -4,7 +4,7 @@ Plugin URI: https://vanrossum.dev
 Contributors: jeffreyvr
 Requires at least: 6.0
 Tested up to: 6.9
-Stable Tag: 1.0.1
+Stable Tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,10 @@ Yes, you can enable transcript synchronization in the plugin settings. This will
 Simply click the "Regenerate" button in the VoiceThisText metabox when editing your post.
 
 == Changelog ==
+
+= 1.0.2 =
+* Added: exclude content from audio narration in the block editor (block toolbar, sidebar toggle, and inline format) via the `audio-skip` class.
+* Fixed: TTS content transform now preserves `audio-skip` / `data-audio-skip` markers (including on wrappers like images/figures) so excluded regions reach VoiceThisText correctly.
 
 = 1.0.1 =
 * Added: self-hosted plugin update mechanism so sites receive updates from voicethistext.com.

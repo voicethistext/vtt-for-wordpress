@@ -2,6 +2,11 @@
 
 All notable changes to `VoiceThisText` will be documented in this file.
 
+## 1.0.2 - 2026-07-13
+
+- Added: exclude content from audio narration in the block editor (block toolbar, sidebar toggle, and inline format) via the `audio-skip` class.
+- Fixed: TTS content transform now preserves `audio-skip` / `data-audio-skip` markers (including on wrappers like images/figures) so excluded regions reach VoiceThisText correctly.
+
 ## 1.0.1 - 2026-04-24
 
 - Added: self-hosted plugin update mechanism so sites receive updates from voicethistext.com.

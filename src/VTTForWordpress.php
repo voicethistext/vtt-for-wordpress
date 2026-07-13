@@ -23,6 +23,7 @@ class VTTForWordpress
         new \VoiceThisText\VttForWordPress\Admin\SettingsPage;
         new \VoiceThisText\VttForWordPress\Admin\AjaxHandler;
         new \VoiceThisText\VttForWordPress\Admin\Metabox;
+        new \VoiceThisText\VttForWordPress\Admin\EditorAssets;
         new \VoiceThisText\VttForWordPress\Admin\PostsListIntegration;
         new \VoiceThisText\VttForWordPress\Api\WebhookController;
         new \VoiceThisText\VttForWordPress\Filters\AddPlayerToPost;
