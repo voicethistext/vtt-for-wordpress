@@ -22,6 +22,7 @@ class VTTForWordpress
     {
         new \VoiceThisText\VttForWordPress\Admin\SettingsPage;
         new \VoiceThisText\VttForWordPress\Admin\AjaxHandler;
+        new \VoiceThisText\VttForWordPress\Admin\AdminNotices;
         new \VoiceThisText\VttForWordPress\Admin\Metabox;
         new \VoiceThisText\VttForWordPress\Admin\EditorAssets;
         new \VoiceThisText\VttForWordPress\Admin\PostsListIntegration;

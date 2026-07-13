@@ -4,6 +4,7 @@ namespace VoiceThisText\VttForWordPress\Admin;
 
 use VoiceThisText\VttForWordPress\Api\WebhookController;
 use VoiceThisText\VttForWordPress\Client\Api;
+use VoiceThisText\VttForWordPress\Helpers\ProjectAssignment;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -62,13 +63,18 @@ class SettingsPage
         }
 
         // Select fields (IDs)
-        $selectFields = ['provider_id', 'voice_id', 'model_id', 'append_to_post', 'player_variant', 'player_theme', 'player_mode', 'toggle_variant', 'player_transcript'];
+        $selectFields = ['provider_id', 'voice_id', 'model_id', 'project_id', 'append_to_post', 'player_variant', 'player_theme', 'player_mode', 'toggle_variant', 'player_transcript'];
         foreach ($selectFields as $field) {
             if (!$advancedSettingsSubmitted && !isset($input[$field])) {
                 continue;
             }
 
             $sanitized[$field] = isset($input[$field]) ? sanitize_text_field($input[$field]) : '';
+        }
+
+        // Selecting any project (or clearing via save) dismisses the deleted-project notice.
+        if ($advancedSettingsSubmitted || isset($input['project_id'])) {
+            ProjectAssignment::clearDeletedProjectNotice();
         }
 
         // Checkboxes
@@ -116,6 +122,7 @@ class SettingsPage
         $providerId = self::get('provider_id', '');
         $voiceId = self::get('voice_id', '');
         $modelId = self::get('model_id', '');
+        $projectId = self::get('project_id', '');
         $generateTranscript = self::get('generate_transcript', '');
         $enableTranscriptSync = self::get('enable_transcript_sync', '');
         $contentSelector = self::get('content_selector', '.entry-content');
@@ -140,6 +147,22 @@ class SettingsPage
         $apiKeyError = $providerResult['error'];
         $voices = !empty($providerId) && !empty($apiKey) ? $this->getVoices($apiKey, $providerId) : [];
         $models = !empty($providerId) && !empty($apiKey) ? $this->getModels($apiKey, $providerId) : [];
+        $projectsResult = ! empty($apiKey)
+            ? $this->getProjects($apiKey)
+            : ['projects' => [], 'loaded' => false];
+        $projects = $projectsResult['projects'];
+
+        // Stored project was deleted in the app — clear it only when the list loaded successfully.
+        $projectMissing = false;
+        if (
+            $projectId !== ''
+            && $projectsResult['loaded']
+            && ! array_key_exists($projectId, $projects)
+        ) {
+            $projectMissing = true;
+            ProjectAssignment::clearAndFlagNotice();
+            $projectId = '';
+        }
         ?>
         <div class="wrap">
             <h1><?php echo esc_html(get_admin_page_title()); ?></h1>
@@ -181,6 +204,34 @@ class SettingsPage
                             <p class="description"><?php esc_html_e('You will find your API key in your VoiceThisText account.', 'voicethistext'); ?></p>
                         </td>
                     </tr>
+                    <?php if (! empty($apiKey)): ?>
+                    <tr>
+                        <th scope="row">
+                            <label for="project_id"><?php esc_html_e('Project', 'voicethistext'); ?></label>
+                        </th>
+                        <td>
+                            <select name="<?php echo esc_attr(self::OPTION_NAME); ?>[project_id]" id="project_id">
+                                <option value=""><?php esc_html_e('None', 'voicethistext'); ?></option>
+                                <?php foreach ($projects as $id => $label): ?>
+                                    <option value="<?php echo esc_attr($id); ?>" <?php selected($projectId, $id); ?>><?php echo esc_html($label); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <button type="button" class="button" id="vtt-create-project" style="margin-left: 4px;">
+                                <?php esc_html_e('Create project for this site', 'voicethistext'); ?>
+                            </button>
+                            <span id="project_spinner" class="spinner" style="float: none; margin: 0 0 0 5px;"></span>
+                            <p class="description" id="vtt-project-feedback" hidden style="display: none; margin-top: 8px;"></p>
+                            <p class="description">
+                                <?php esc_html_e('Optional. Attribute all audio generated from this site to a VoiceThisText project. Leave as None if you do not use projects.', 'voicethistext'); ?>
+                            </p>
+                            <?php if ($projectMissing): ?>
+                                <p class="description" style="color: #b32d2e;">
+                                    <?php esc_html_e('The previously selected project is no longer available and was cleared. Select or create a project to continue attributing generations.', 'voicethistext'); ?>
+                                </p>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                    <?php endif; ?>
                 </table>
 
                 <?php if (!empty($apiKey)): ?>
@@ -432,10 +483,17 @@ class SettingsPage
         );
 
         wp_localize_script('vtt-settings', 'vttSettings', [
+            'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('vtt_settings_nonce'),
+            'siteName' => get_bloginfo('name') ?: 'WordPress',
+            'siteUrl' => home_url('/'),
             'i18n' => [
                 'useProviderDefault' => __('Use provider default', 'voicethistext'),
                 'selectVoice' => __('Select a voice', 'voicethistext'),
+                'createProjectError' => __('Could not create project.', 'voicethistext'),
+                'createProjectSuccess' => __('Project created and selected. Save settings if you changed other options.', 'voicethistext'),
+                'creatingProject' => __('Creating…', 'voicethistext'),
+                'createProjectButton' => __('Create project for this site', 'voicethistext'),
             ],
         ]);
     }
@@ -542,5 +600,43 @@ class SettingsPage
         }
 
         return $models;
+    }
+
+    /**
+     * @return array{projects: array<string, string>, loaded: bool}
+     */
+    private function getProjects(string $apiKey): array
+    {
+        $response = (new Api($apiKey))->getProjects();
+
+        if ($response->isError() || $response->status() !== 200) {
+            return [
+                'projects' => [],
+                'loaded' => false,
+            ];
+        }
+
+        $api = $response->json();
+        $projects = [];
+
+        if (isset($api['data']) && is_array($api['data'])) {
+            foreach ($api['data'] as $project) {
+                if (empty($project['id'])) {
+                    continue;
+                }
+
+                $label = $project['name'] ?? $project['id'];
+                if (! empty($project['url'])) {
+                    $label .= ' ('.$project['url'].')';
+                }
+
+                $projects[$project['id']] = $label;
+            }
+        }
+
+        return [
+            'projects' => $projects,
+            'loaded' => true,
+        ];
     }
 }

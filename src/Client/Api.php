@@ -99,4 +99,27 @@ class Api
     {
         return $this->get('generations/' . $generationId);
     }
+
+    /**
+     * List projects for the authenticated organization.
+     */
+    public function getProjects(): Response
+    {
+        return $this->get('projects');
+    }
+
+    /**
+     * Create a project (name must be unique within the organization).
+     *
+     * @param  array{name: string, url?: string}  $data
+     */
+    public function createProject(array $data): Response
+    {
+        return $this->post('projects', [
+            'headers' => [
+                'Content-Type' => 'application/json',
+            ],
+            'body' => wp_json_encode($data),
+        ]);
+    }
 }

@@ -4,7 +4,7 @@ Plugin URI: https://vanrossum.dev
 Contributors: jeffreyvr
 Requires at least: 6.0
 Tested up to: 6.9
-Stable Tag: 1.0.2
+Stable Tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,6 +30,8 @@ For details on how VoiceThisText handles data, please review the VoiceThisText p
 
 * Generate audio versions of your posts using VoiceThisText
 * Choose your own TTS Provider
+* Assign generations to a VoiceThisText project (one per site)
+* Exclude blocks or phrases from narration in the block editor
 * Customizable JavaScript player (variant, theme, accent color)
 * Toggle mode for "Listen to article" button
 * Automatically insert the audio player at the top or bottom of posts
@@ -67,9 +69,11 @@ Simply click the "Regenerate" button in the VoiceThisText metabox when editing y
 
 == Changelog ==
 
-= 1.0.2 =
+= 1.1.0 =
 * Added: exclude content from audio narration in the block editor (block toolbar, sidebar toggle, and inline format) via the `audio-skip` class.
-* Fixed: TTS content transform now preserves `audio-skip` / `data-audio-skip` markers (including on wrappers like images/figures) so excluded regions reach VoiceThisText correctly.
+* Added: global Project setting — select an existing VoiceThisText project or create one for this site so generations are attributed via `project_id`.
+* Fixed: TTS content transform preserves `audio-skip` / `data-audio-skip` markers (including on wrappers like images/figures) so excluded regions reach VoiceThisText correctly.
+* Improved: if a configured project was deleted in VoiceThisText, clear it, retry generation without a project, and show an admin notice to re-select.
 
 = 1.0.1 =
 * Added: self-hosted plugin update mechanism so sites receive updates from voicethistext.com.

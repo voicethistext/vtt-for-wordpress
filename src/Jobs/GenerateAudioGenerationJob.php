@@ -6,6 +6,7 @@ use VoiceThisText\VttForWordPress\Admin\SettingsPage;
 use VoiceThisText\VttForWordPress\Client\Api;
 use VoiceThisText\VttForWordPress\Client\Response;
 use VoiceThisText\VttForWordPress\Helpers\ContentHasher;
+use VoiceThisText\VttForWordPress\Helpers\ProjectAssignment;
 use VoiceThisText\VttForWordPress\Transformers\PostContentToTTSContent;
 use Jeffreyvr\WPJobScheduler\Interfaces\Jobable;
 use Jeffreyvr\WPJobScheduler\Traits\Dispatchable;
@@ -70,6 +71,8 @@ class GenerateAudioGenerationJob implements Jobable
             $payload['model_id'] = $modelId;
         }
 
+        $payload = ProjectAssignment::applyToPayload($payload);
+
         // Filter out empty values but keep false for generate_transcript
         $payload = array_filter($payload, function ($value, $key) {
             if ($key === 'generate_transcript') {
@@ -78,12 +81,17 @@ class GenerateAudioGenerationJob implements Jobable
             return ! empty($value);
         }, ARRAY_FILTER_USE_BOTH);
 
-        $response = $client->post('audio-generations', [
-            'headers' => [
-                'Content-Type' => 'application/json',
-            ],
-            'body' => json_encode($payload),
-        ]);
+        $response = $this->postGeneration($client, $payload);
+
+        // Deleted/invalid project must not block generation: clear and retry without project_id.
+        if (
+            ProjectAssignment::responseHasInvalidProject($response)
+            && ! empty($payload['project_id'])
+        ) {
+            ProjectAssignment::clearAndFlagNotice();
+            unset($payload['project_id']);
+            $response = $this->postGeneration($client, $payload);
+        }
 
         update_post_meta($this->postId, '_vtt_audio_generated_at', wp_date('Y-m-d H:i:s'));
 
@@ -112,6 +120,16 @@ class GenerateAudioGenerationJob implements Jobable
             update_post_meta($this->postId, '_vtt_generation_status', $data['status'] ?? 'pending');
             ContentHasher::store($this->postId);
         }
+    }
+
+    private function postGeneration(Api $client, array $payload): Response
+    {
+        return $client->post('audio-generations', [
+            'headers' => [
+                'Content-Type' => 'application/json',
+            ],
+            'body' => json_encode($payload),
+        ]);
     }
 
     private function getApiErrorMessage(Response $response): string
