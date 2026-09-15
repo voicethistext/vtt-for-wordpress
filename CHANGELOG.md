@@ -2,6 +2,10 @@
 
 All notable changes to `VoiceThisText` will be documented in this file.
 
+## 1.1.1 - 2026-09-15
+
+- Added: `vtt_should_show_player` filter to hide the player (and embed script) per post.
+
 ## 1.1.0 - 2026-07-13
 
 - Added: exclude content from audio narration in the block editor (block toolbar, sidebar toggle, and inline format) via the `audio-skip` class.

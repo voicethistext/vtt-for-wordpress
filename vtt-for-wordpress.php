@@ -5,7 +5,7 @@
  * @wordpress-plugin
  * Plugin name:         VoiceThisText
  * Description:         Plugin to integrate VoiceThisText.com with WordPress
- * Version:             1.1.0
+ * Version:             1.1.1
  * Requires at least:   6.0
  * Requires PHP:        8.0
  * Author:              Jeffrey van Rossum
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 
 use VoiceThisText\VttForWordPress\VTTForWordpress;
 
-define('VTTFORWORDPRESS_PLUGIN_VERSION', '1.1.0');
+define('VTTFORWORDPRESS_PLUGIN_VERSION', '1.1.1');
 define('VTTFORWORDPRESS_PLUGIN_FILE', __FILE__);
 define('VTTFORWORDPRESS_PLUGIN_DIR', __DIR__);
 
