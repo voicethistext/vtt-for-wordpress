@@ -18,7 +18,11 @@ class AddPlayerToPost
     {
         global $post;
 
-        if(! is_singular()) {
+        if(! is_singular() || ! $post instanceof \WP_Post) {
+            return $content;
+        }
+
+        if (! $this->shouldShowPlayer($post)) {
             return $content;
         }
 
@@ -104,6 +108,10 @@ class AddPlayerToPost
             return;
         }
 
+        if (! $this->shouldShowPlayer($post)) {
+            return;
+        }
+
         // Check if this post type is supported
         $postTypes = SettingsPage::get('post_types', ['post']);
         if (!in_array($post->post_type, (array)$postTypes, true)) {
@@ -138,5 +146,16 @@ class AddPlayerToPost
             wp_enqueue_style('vtt-embed-inline-style');
             wp_add_inline_style('vtt-embed-inline-style', '.vtt-word-active { background-color: rgba(251, 191, 36, 0.5); }');
         }
+    }
+
+    /**
+     * Whether the player markup and embed script should be output for this post.
+     *
+     * @param \WP_Post $post
+     * @return bool
+     */
+    protected function shouldShowPlayer(\WP_Post $post): bool
+    {
+        return (bool) apply_filters('vtt_should_show_player', true, $post);
     }
 }
