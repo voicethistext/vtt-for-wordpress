@@ -2,6 +2,11 @@
 
 All notable changes to `VoiceThisText` will be documented in this file.
 
+## 1.1.2 - 2026-12-17
+
+- Fixed: loading the plugin no longer cancels recurring jobs that other plugins have scheduled.
+- Changed: the plugin now requires `jeffreyvanrossum/wp-job-scheduler` ^0.1.4.
+
 ## 1.1.1 - 2026-09-15
 
 - Added: `vtt_should_show_player` filter to hide the player (and embed script) per post.
