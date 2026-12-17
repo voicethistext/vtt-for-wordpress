@@ -33,16 +33,41 @@ class VTTForWordpress
         \VoiceThisText\VttForWordPress\Actions\RegenerateAudioGeneration::init();
 
         add_action('init', [$this, 'bootJobScheduler']);
-
     }
 
     public function bootJobScheduler(): void
     {
-        \Jeffreyvr\WPJobScheduler\WPJobScheduler::instance()
-            ->projectRootPath(VTTFORWORDPRESS_PLUGIN_DIR)
-            ->scheduler(function () {
-                // Jobs are dispatched on-demand, no scheduled jobs needed
-            })
-            ->boot();
+        $scheduler = \Jeffreyvr\WPJobScheduler\WPJobScheduler::instance();
+
+        if (! function_exists('as_schedule_single_action')) {
+            if ($scheduler->projectRootPath === null) {
+                $scheduler->projectRootPath(VTTFORWORDPRESS_PLUGIN_DIR);
+            }
+
+            $scheduler->loadActionScheduler();
+        }
+
+        // This plugin only dispatches jobs. On wp-job-scheduler 0.1.3, boot()
+        // unschedules recurring jobs missing from this callback, and every plugin
+        // shares one schedule option, so an empty scheduler() cancels other
+        // plugins' jobs. Skip that reconciliation, and leave the shared group
+        // and schedule object alone.
+        $previousSchedule = $scheduler->schedule;
+
+        $scheduler->schedule = $passiveSchedule = new class extends \Jeffreyvr\WPJobScheduler\Schedule
+        {
+            public function finish()
+            {
+                return $this;
+            }
+        };
+
+        try {
+            $scheduler->boot();
+        } finally {
+            if ($scheduler->schedule === $passiveSchedule) {
+                $scheduler->schedule = $previousSchedule;
+            }
+        }
     }
 }
