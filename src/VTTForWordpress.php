@@ -37,34 +37,8 @@ class VTTForWordpress
 
     public function bootJobScheduler(): void
     {
-        $scheduler = \Jeffreyvr\WPJobScheduler\WPJobScheduler::instance();
-
-        if (! function_exists('as_schedule_single_action')) {
-            if ($scheduler->projectRootPath === null) {
-                $scheduler->projectRootPath(VTTFORWORDPRESS_PLUGIN_DIR);
-            }
-
-            $scheduler->loadActionScheduler();
-        }
-
-        // wp-job-scheduler 0.1.3 Schedule::finish() unschedules recurring jobs missing from the current schedule.
-        // Every plugin shares that option.
-        $previousSchedule = $scheduler->schedule;
-
-        $scheduler->schedule = $passiveSchedule = new class extends \Jeffreyvr\WPJobScheduler\Schedule
-        {
-            public function finish()
-            {
-                return $this;
-            }
-        };
-
-        try {
-            $scheduler->boot();
-        } finally {
-            if ($scheduler->schedule === $passiveSchedule) {
-                $scheduler->schedule = $previousSchedule;
-            }
-        }
+        \Jeffreyvr\WPJobScheduler\WPJobScheduler::instance()
+            ->projectRootPath(VTTFORWORDPRESS_PLUGIN_DIR)
+            ->boot();
     }
 }
