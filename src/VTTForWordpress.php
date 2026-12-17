@@ -47,11 +47,8 @@ class VTTForWordpress
             $scheduler->loadActionScheduler();
         }
 
-        // This plugin only dispatches jobs. On wp-job-scheduler 0.1.3, boot()
-        // unschedules recurring jobs missing from this callback, and every plugin
-        // shares one schedule option, so an empty scheduler() cancels other
-        // plugins' jobs. Skip that reconciliation, and leave the shared group
-        // and schedule object alone.
+        // wp-job-scheduler 0.1.3 Schedule::finish() unschedules recurring jobs missing from the current schedule.
+        // Every plugin shares that option.
         $previousSchedule = $scheduler->schedule;
 
         $scheduler->schedule = $passiveSchedule = new class extends \Jeffreyvr\WPJobScheduler\Schedule
