@@ -4,7 +4,7 @@ Plugin URI: https://vanrossum.dev
 Contributors: jeffreyvr
 Requires at least: 6.0
 Tested up to: 6.9
-Stable Tag: 1.1.1
+Stable Tag: 1.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,10 @@ Yes, you can enable transcript synchronization in the plugin settings. This will
 Simply click the "Regenerate" button in the VoiceThisText metabox when editing your post.
 
 == Changelog ==
+
+= 1.1.2 =
+* Fixed: loading the plugin no longer cancels recurring jobs that other plugins have scheduled.
+* Changed: the plugin now requires wp-job-scheduler 0.1.4.
 
 = 1.1.1 =
 * Added: `vtt_should_show_player` filter to hide the player (and embed script) per post.
